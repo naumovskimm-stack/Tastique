@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My recipe book</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#8E2F23}a:hover{color:#6B2219}
+input::placeholder,textarea::placeholder{color:#7A644A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1E6CC; box-shadow: inset 0 0 90px rgba(120,80,30,0.28); font-family: 'EB Garamond', Georgia, serif; color: #3A2716; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 30px 26px 6px; display: flex; align-items: flex-start; justify-content: space-between">
+    <div>
+      <div style="font-family: 'Pinyon Script', cursive; font-size: 26px; color: #8E2F23; line-height: 1">my recipe book</div>
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 700; color: #3A2716; letter-spacing: 0.2px; font-size: 34px; line-height: 1.1; letter-spacing: 0.5px">Tastique</h1>
+    </div>
+    <a href="Settings.dc.html" aria-label="Settings" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #3A2716; border: 1px solid #A8865A">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg>
+    </a>
+  </div>
+  <div style="padding: 0 26px 8px"><svg width="150" height="14" viewBox="0 0 150 14" aria-hidden="true" style="display: block"><path d="M0 7h56M94 7h56" stroke="#A8813F" stroke-width="1"></path><path d="M75 1.5c-7 0-11 5.5-17 5.5 6 0 10 5.5 17 5.5s11-5.5 17-5.5c-6 0-10-5.5-17-5.5z" fill="none" stroke="#A8813F" stroke-width="1"></path><circle cx="75" cy="7" r="1.8" fill="#A8813F"></circle></svg></div>
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; padding: 10px 34px 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px">
+      <div style="width: 220px; height: 150px; opacity: 0.9"><div style="width: 220px; height: 150px"><dc-import name="Dish" kind="bowl" hint-size="220px,150px"></dc-import></div></div>
+      <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700">Your recipe book is empty</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.45; color: #6B5137">Share a recipe from Instagram, TikTok, YouTube or any recipe website, paste one, or write your own.</p>
+      <a href="Share.dc.html" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer; padding: 0 24px; margin-top: 6px">Add your first recipe</a>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasRecipes }}" hint-placeholder-val="{{ true }}">
+    <div style="padding: 0 26px 12px">
+      <label style="display: flex; align-items: center; gap: 10px; height: 46px; border-bottom: 1px solid #8A6A45">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5137" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search recipes</span>
+        <input type="text" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search by name, ingredient or tag" style="flex: 1; border: 0; outline: none; font: inherit; font-size: 17px; font-style: italic; background: transparent; color: #3A2716; min-width: 0">
+      </label>
+    </div>
+    <div style="display: flex; gap: 6px; padding: 2px 26px 12px; overflow-x: auto; scrollbar-width: none">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+        <button type="button" onClick="{{ c.pick }}" style="flex: none; height: 40px; padding: 0 14px; border-radius: 3px; border: 1px solid #8A6A45; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; cursor: pointer">{{ c.c }}</button>
+      </sc-for>
+    </div>
+    <p style="margin: 0; padding: 0 26px 10px; font-size: 15px; font-style: italic; color: #6B5137">{{ countText }} · hold a recipe to delete it</p>
+    <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 22px 80px; margin-bottom: 92px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ list }}" as="r" hint-placeholder-count="3">
+        <a href="Recipe.dc.html" onClick="{{ r.open }}" onPointerDown="{{ r.down }}" onPointerMove="{{ r.move }}" onPointerUp="{{ r.up }}" onPointerCancel="{{ r.up }}" onContextMenu="{{ r.ctx }}" style="display: flex; gap: 14px; align-items: center; padding: 12px; background: #F8F0DC; border: 1px solid #C9AE84; border-radius: 6px; box-shadow: 2px 3px 8px rgba(90,60,25,0.12); text-decoration: none; color: #3A2716; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none">
+          <div style="flex: none; width: 92px; height: 92px; border-radius: 50%; background: #F3E6C8; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: 3px; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{ r.art }}" alt="" style="width: 104px; height: 76px; object-fit: contain; display: block"></div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">{{ r.cat }}</span>
+            <span style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; line-height: 1.2">{{ r.title }}</span>
+            <span style="font-size: 15px; font-style: italic; color: #6B5137">{{ r.meta }}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center">
+              <sc-for list="{{ r.tagList }}" as="t" hint-placeholder-count="2"><span style="font-size: 14px; color: #6B5137">· {{ t.t }}</span></sc-for>
+            </div>
+          </div>
+        </a>
+      </sc-for>
+      <sc-if value="{{ noMatch }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 24px 0; text-align: center; color: #6B5137; font-size: 17px; font-style: italic">No recipes match.</p>
+      </sc-if>
+    </div>
+    <a href="Share.dc.html" style="position: absolute; right: 22px; bottom: 96px; z-index: 6; padding: 0 22px; gap: 8px; flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer; border-radius: 28px; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F, 0 6px 16px rgba(74,40,20,0.3)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add a recipe</a>
+  </sc-if>
+  <sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ cancelDel }}" style="position: absolute; inset: 0; background: rgba(42,26,12,0.45); z-index: 8"></div>
+    <div role="dialog" aria-label="Delete recipe" style="position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 9; padding: 20px 20px 16px; background: #F6ECD6; border: 1px solid #A8865A; border-radius: 10px; box-shadow: 0 10px 30px rgba(42,26,12,0.35); display: flex; flex-direction: column; gap: 10px">
+      <div style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #3A2716">Delete “{{ delTitle }}”?</div>
+      <div style="font-size: 16px; line-height: 1.4; color: #6B5137">It will be removed from your book and from your shopping list. This can’t be undone.</div>
+      <button type="button" onClick="{{ confirmDel }}" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer">Delete recipe</button>
+      <button type="button" onClick="{{ cancelDel }}" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: transparent; color: #3A2716; border: 1px solid #8A6A45; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; cursor: pointer">Keep it</button>
+    </div>
+  </sc-if>
+  <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 86px; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: -5px; border-radius: 3px; pointer-events: none; z-index: 5"></div>
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply; z-index: 5"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 0"></feColorMatrix></filter><rect width="390" height="844" filter="url(#paper)"></rect></svg>
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #4A3220; border-top: 3px double #A8813F; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); z-index: 6">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #F6E2B0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"></path></svg><span style="border-bottom: 1px solid #F6E2B0; padding-bottom: 1px">Recipes</span></a>
+    <a href="Shopping.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #D7C3A0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; font-weight: 400">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H6.5"></path><circle cx="9" cy="20" r="1.3"></circle><circle cx="17" cy="20" r="1.3"></circle></svg><span style="">Shopping list</span></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 'All', q: '', del: null }; }
+  onShow() { this.state.del = null; this.lp = null; }
+  renderVals() {
+    const all = RB.recipes(), q = this.state.q.trim().toLowerCase();
+    const list = all
+      .filter(r => (this.state.cat === 'All' || r.cat === this.state.cat) && (!q || (r.title + ' ' + r.tags.join(' ') + ' ' + r.ingredients.map(i => i.name).join(' ')).toLowerCase().includes(q)))
+      .map(r => ({
+        title: r.title, cat: r.cat, art: RB_ingredientArt(r),
+        meta: (r.minutes ? r.minutes + ' min · ' : '') + 'from ' + r.src,
+        tagList: r.tags.map(t => ({ t })),
+        open: e => { if (this.lp && this.lp.fired) { e.preventDefault(); this.lp = null; return; } RB.open(r.id); },
+        down: e => {
+          clearTimeout(this.lpT); this.lp = { id: r.id, x: e.clientX, y: e.clientY, fired: false };
+          this.lpT = setTimeout(() => { if (this.lp && this.lp.id === r.id) { this.lp.fired = true; try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} this.setState({ del: r.id }); } }, 550);
+        },
+        move: e => { if (this.lp && !this.lp.fired && (Math.abs(e.clientX - this.lp.x) > 12 || Math.abs(e.clientY - this.lp.y) > 12)) { clearTimeout(this.lpT); this.lp = null; } },
+        up: () => { clearTimeout(this.lpT); },
+        ctx: e => { e.preventDefault(); }
+      }));
+    const cats = ['All'].concat(RB.CATS).map(c => {
+      const on = c === this.state.cat;
+      return { c, pick: () => this.setState({ cat: c }), bg: on ? '#3A2716' : 'transparent', fg: on ? '#F6E8C8' : '#3A2716' };
+    });
+    const n = list.length;
+    const del = this.state.del ? RB.get(this.state.del) : null;
+    return {
+      asking: !!del, delTitle: del ? del.title : '',
+      confirmDel: () => { if (del) RB.remove(del.id); this.lp = null; this.setState({ del: null }); },
+      cancelDel: () => { this.lp = null; this.setState({ del: null }); },
+      empty: all.length === 0, hasRecipes: all.length > 0, cats, list, q: this.state.q,
+      onQ: e => this.setState({ q: e.target.value }), noMatch: all.length > 0 && n === 0,
+      countText: n + (n === 1 ? ' recipe' : ' recipes')
+    };
+  }
+}
+</script>
+</body>
+</html>

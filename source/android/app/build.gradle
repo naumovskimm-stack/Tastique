@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'mk.marko.recipebook'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'mk.marko.recipebook'
+        minSdk 26
+        targetSdk 34
+        versionCode 8
+        versionName '0.7.1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Release signing: put your own key details in keystore.properties (never commit it).
+//   storeFile=/path/to/your-key.p12
+//   storePassword=...
+//   keyAlias=...
+//   keyPassword=...
+def ksFile = rootProject.file('keystore.properties')
+android {
+    if (ksFile.exists()) {
+        def ks = new Properties()
+        ksFile.withInputStream { ks.load(it) }
+        signingConfigs {
+            release {
+                storeFile file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+}

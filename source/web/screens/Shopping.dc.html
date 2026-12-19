@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shopping list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#8E2F23}a:hover{color:#6B2219}
+input::placeholder,textarea::placeholder{color:#7A644A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1E6CC; box-shadow: inset 0 0 90px rgba(120,80,30,0.28); font-family: 'EB Garamond', Georgia, serif; color: #3A2716; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 30px 26px 4px">
+    <div style="font-family: 'Pinyon Script', cursive; font-size: 26px; color: #8E2F23; line-height: 1">for the market</div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 700; color: #3A2716; letter-spacing: 0.2px; font-size: 30px">Shopping List</h1>
+      <sc-if value="{{ some }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ share }}" aria-label="Share the list" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #A8865A; background: transparent; color: #3A2716; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg>
+        </button>
+      </sc-if>
+    </div>
+  </div>
+  <div style="padding: 4px 26px 6px"><svg width="150" height="14" viewBox="0 0 150 14" aria-hidden="true" style="display: block"><path d="M0 7h56M94 7h56" stroke="#A8813F" stroke-width="1"></path><path d="M75 1.5c-7 0-11 5.5-17 5.5 6 0 10 5.5 17 5.5s11-5.5 17-5.5c-6 0-10-5.5-17-5.5z" fill="none" stroke="#A8813F" stroke-width="1"></path><circle cx="75" cy="7" r="1.8" fill="#A8813F"></circle></svg></div>
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 10px 26px; font-size: 17px; line-height: 1.5; color: #6B5137">Your list is empty. Open a recipe and tap the ingredients you need to buy. The same ingredient from different recipes is added together here.</p>
+  </sc-if>
+  <sc-if value="{{ some }}" hint-placeholder-val="{{ true }}">
+    <p style="margin: 0; padding: 0 26px 8px; font-size: 15px; font-style: italic; color: #6B5137">{{ summary }}</p>
+    <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 26px 16px; margin-bottom: 92px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+        <section>
+          <h2 style="margin: 0 0 2px; font-family: 'Playfair Display', serif; font-size: 19px; font-style: italic; font-weight: 600; color: #8E2F23">{{ g.name }}</h2>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="3">
+              <li style="border-bottom: 1px solid #D9C6A2; display: flex; align-items: center">
+                <label style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 44px; box-sizing: border-box; cursor: pointer; min-width: 0">
+                  <input type="checkbox" checked="{{ i.done }}" onChange="{{ i.toggle }}" style="flex: none; width: 20px; height: 20px; accent-color: #8E2F23">
+                  <span style="flex: 1; display: flex; flex-direction: column; opacity: {{ i.op }}; min-width: 0">
+                    <span style="font-size: 17px; text-decoration: {{ i.deco }}">{{ i.n }}</span>
+                    <span style="font-size: 14px; font-style: italic; color: #6B5137">{{ i.from }}</span>
+                  </span>
+                  <span style="font-size: 17px; font-weight: 600; text-align: right; max-width: 38%; opacity: {{ i.op }}">{{ i.a }}</span>
+                </label>
+                <button type="button" onClick="{{ i.remove }}" aria-label="Remove {{ i.n }}" style="flex: none; width: 40px; height: 44px; background: none; border: 0; color: #8E2F23; font-size: 22px; cursor: pointer">×</button>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-for>
+      <div style="display: flex; justify-content: center; gap: 20px">
+        <button type="button" onClick="{{ clearDone }}" style="min-height: 44px; background: none; border: 0; font: inherit; font-size: 15px; font-style: italic; color: #8E2F23; text-decoration: underline; cursor: pointer">Remove ticked</button>
+        <button type="button" onClick="{{ clearAll }}" style="min-height: 44px; background: none; border: 0; font: inherit; font-size: 15px; font-style: italic; color: #8E2F23; text-decoration: underline; cursor: pointer">{{ clearLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+  <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 86px; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: -5px; border-radius: 3px; pointer-events: none; z-index: 5"></div>
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply; z-index: 5"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 0"></feColorMatrix></filter><rect width="390" height="844" filter="url(#paper)"></rect></svg>
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #4A3220; border-top: 3px double #A8813F; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); z-index: 6">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #D7C3A0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; font-weight: 400">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"></path></svg><span style="">Recipes</span></a>
+    <a href="Shopping.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #F6E2B0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h2l2 11h11l2-8H6.5"></path><circle cx="9" cy="20" r="1.3"></circle><circle cx="17" cy="20" r="1.3"></circle></svg><span style="border-bottom: 1px solid #F6E2B0; padding-bottom: 1px">Shopping list</span></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { confirmClear: false }; }
+  onShow() { this.state = { confirmClear: false }; }
+  renderVals() {
+    const db = RB.db, list = db.shop.items;
+    if (!list.length) return { empty: true, some: false };
+    const AISLE = [
+      ['Fruit & vegetables', /onion|garlic|tomato|potato|carrot|pepper(?! flake)|lettuce|spinach|cucumber|zucchini|courgette|mushroom|banana|apple|lemon|lime|orange|berr|herb|parsley|cilantro|basil|dill|mint|ginger|avocado|cabbage|broccoli|celery|leek|chili|aubergine|eggplant|corn|pea\b|kale|scallion|spring onion|кромид|лук|домат|компир|морков|пиперк/],
+      ['Meat & fish', /chicken|beef|pork|lamb|turkey|bacon|ham|sausage|mince|salmon|tuna|fish|shrimp|prawn|meat|месо|пилешк|риба/],
+      ['Dairy & eggs', /milk|cream|butter|cheese|yogurt|yoghurt|egg|kefir|parmesan|feta|ricotta|mascarpone|urda|кашкавал|сирење|млеко|јајц|путер|павлака/],
+      ['Baking & dry goods', /flour|sugar|baking|yeast|cocoa|chocolate|vanilla|oat|rice|pasta|noodle|spaghetti|fettuccine|penne|lentil|quinoa|breadcrumb|nut|almond|walnut|seed|raisin|cornstarch|honey|syrup|брашно|шеќер|ориз/],
+      ['Spices & pantry', /salt|pepper|cumin|paprika|cinnamon|oregano|thyme|spice|seasoning|oil|vinegar|sauce|stock|broth|mustard|ketchup|mayo|paste|can|сол|масло|оцет/]
+    ];
+    const items = {};
+    list.forEach(i => {
+      const it = items[i.key] || (items[i.key] = { key: i.key, name: i.name, sums: {}, other: [], from: [] });
+      if (it.from.indexOf(i.from) < 0) it.from.push(i.from);
+      if (i.value != null && i.unit) {
+        let u = i.unit, v = i.value;
+        if (u === 'kg') { u = 'g'; v *= 1000; } if (u === 'l') { u = 'ml'; v *= 1000; }
+        it.sums[u] = (it.sums[u] || 0) + v;
+      } else if (i.amount) it.other.push(i.amount);
+    });
+    const fmtSum = (u, v) => {
+      if (u === 'g' && v >= 1000) return Math.round(v / 100) / 10 + ' kg';
+      if (u === 'ml' && v >= 1000) return Math.round(v / 100) / 10 + ' l';
+      if (u === 'pcs') return String(Math.round(v * 4) / 4);
+      return Math.round(v * 10) / 10 + ' ' + u + (['clove', 'can', 'pack', 'slice', 'pinch', 'bunch', 'sprig', 'piece', 'handful'].indexOf(u) >= 0 && v > 1 ? 's' : '');
+    };
+    const groups = {};
+    Object.values(items).forEach(it => {
+      const g = (AISLE.find(a => a[1].test(it.key)) || ['Other'])[0], done = !!db.shop.done[it.key];
+      (groups[g] = groups[g] || []).push({
+        n: it.name, a: Object.keys(it.sums).map(u => fmtSum(u, it.sums[u])).concat(it.other).join(' + '),
+        from: it.from.join(', '), done, op: done ? '0.72' : '1', deco: done ? 'line-through' : 'none',
+        toggle: () => { if (done) delete db.shop.done[it.key]; else db.shop.done[it.key] = 1; RB.save(); this.forceUpdate(); },
+        remove: () => { RB.removeItems(it.key); this.forceUpdate(); }
+      });
+    });
+    const order = AISLE.map(a => a[0]).concat(['Other']);
+    const n = Object.keys(items).length, recs = {}; list.forEach(i => { recs[i.from] = 1; });
+    const rc = Object.keys(recs).length;
+    return {
+      empty: false, some: true,
+      summary: n + (n === 1 ? ' item' : ' items') + ' from ' + rc + (rc === 1 ? ' recipe' : ' recipes'),
+      groups: order.filter(k => groups[k]).map(k => ({ name: k, items: groups[k] })),
+      clearDone: () => { Object.keys(db.shop.done).forEach(k => RB.removeItems(k)); this.forceUpdate(); },
+      clearLabel: this.state.confirmClear ? 'Tap again to clear' : 'Clear the list',
+      clearAll: () => { if (!this.state.confirmClear) { this.setState({ confirmClear: true }); return; } db.shop.items = []; db.shop.done = {}; RB.save(); this.setState({ confirmClear: false }); },
+      share: () => {
+        const lines = ['Shopping list (Tastique)'];
+        order.filter(k => groups[k]).forEach(k => { lines.push('', k + ':'); groups[k].filter(i => !i.done).forEach(i => lines.push('• ' + i.n + (i.a ? ' — ' + i.a : ''))); });
+        RB.shareText(lines.join('\n'));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

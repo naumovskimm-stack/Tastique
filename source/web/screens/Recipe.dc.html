@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#8E2F23}a:hover{color:#6B2219}
+input::placeholder,textarea::placeholder{color:#7A644A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1E6CC; box-shadow: inset 0 0 90px rgba(120,80,30,0.28); font-family: 'EB Garamond', Georgia, serif; color: #3A2716; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs><filter id="rbWash" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="t"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation="0.8" result="b"></feGaussianBlur><feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="3" seed="11" result="g"></feTurbulence><feColorMatrix in="g" type="saturate" values="0" result="gs"></feColorMatrix><feComponentTransfer in="gs" result="gm"><feFuncR type="linear" slope="0.32" intercept="0.76"></feFuncR><feFuncG type="linear" slope="0.32" intercept="0.76"></feFuncG><feFuncB type="linear" slope="0.32" intercept="0.76"></feFuncB><feFuncA type="linear" slope="0" intercept="1"></feFuncA></feComponentTransfer><feBlend in="b" in2="gm" mode="multiply" result="m"></feBlend><feComposite in="m" in2="b" operator="in"></feComposite></filter><filter id="rbSketch" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="7" result="t"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="t" scale="2.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="rbBloom" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="2" result="t"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="t" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation="4"></feGaussianBlur></filter></defs></svg>
+  <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 60px 30px; display: flex; flex-direction: column; gap: 14px"><p style="font-size: 18px">This recipe isn’t in your book.</p><a href="Main.dc.html" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer">Back to my recipes</a></div>
+  </sc-if>
+  <sc-if value="{{ some }}" hint-placeholder-val="{{ true }}">
+  <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 20px">
+    <div style="padding: 18px 18px 0; display: flex; align-items: center; justify-content: space-between">
+      <a href="Main.dc.html" aria-label="Back to recipes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #3A2716"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <button type="button" onClick="{{ cycleCat }}" aria-label="Change chapter" style="height: 40px; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: transparent; color: #3A2716; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; display: flex; align-items: center; gap: 6px; cursor: pointer">{{ r.cat }}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"></path></svg></button>
+    </div>
+    <div style="margin: 0 auto; width: 290px; height: 196px; border-radius: 50%; background: #F6EBCF; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 30px rgba(140,100,50,0.18)"><img src="{{ art }}" alt="" style="width: 276px; height: 200px; object-fit: contain; display: block"></div>
+    <div class="keep" style="position: relative; margin-top: 18px">
+      <svg width="230" height="54" viewBox="0 0 230 54" aria-hidden="true" style="display: block; margin: 0 auto"><path d="M8 16 h26 v26 h-26 l8 -13z" fill="#7A2619"></path><path d="M222 16 h-26 v26 h26 l-8 -13z" fill="#7A2619"></path><path d="M34 42 l12 6 v-6z M196 42 l-12 6 v-6z" fill="#4F160E"></path><rect x="28" y="8" width="174" height="34" rx="2" fill="#8E2F23"></rect><rect x="32" y="12" width="166" height="26" fill="none" stroke="#D9A98F" stroke-width="0.8"></rect></svg>
+      <div style="position: absolute; left: 0; right: 0; top: 7px; text-align: center; font-family: 'Pinyon Script', cursive; font-size: 30px; color: #FBF1DC; line-height: 36px">Recipe</div>
+    </div>
+    <div style="padding: 8px 26px 0; display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 700; color: #3A2716; letter-spacing: 0.2px; font-size: 28px; line-height: 1.15; text-align: center">{{ r.title }}</h1>
+      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; font-size: 16px; font-style: italic; color: #6B5137">
+        <sc-for list="{{ metaList }}" as="m" hint-placeholder-count="3"><span>{{ m.t }}</span></sc-for>
+      </div>
+      <div style="display: flex; justify-content: center"><svg width="150" height="14" viewBox="0 0 150 14" aria-hidden="true" style="display: block"><path d="M0 7h56M94 7h56" stroke="#A8813F" stroke-width="1"></path><path d="M75 1.5c-7 0-11 5.5-17 5.5 6 0 10 5.5 17 5.5s11-5.5 17-5.5c-6 0-10-5.5-17-5.5z" fill="none" stroke="#A8813F" stroke-width="1"></path><circle cx="75" cy="7" r="1.8" fill="#A8813F"></circle></svg></div>
+      <sc-if value="{{ hasUrl }}" hint-placeholder-val="{{ true }}">
+        <a href="{{ r.url }}" style="align-self: center; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 16px; font-style: italic">Saved from {{ r.src }} · open original
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+      </sc-if>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px">
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-size: 22px; font-variant: small-caps; letter-spacing: 1px">Ingredients</h2>
+        <button type="button" onClick="{{ toggleAll }}" style="min-height: 40px; padding: 0; background: none; border: 0; font: inherit; font-size: 15px; font-style: italic; color: #8E2F23; text-decoration: underline; cursor: pointer">{{ allLabel }}</button>
+      </div>
+      <p style="margin: -6px 0 0; font-size: 15px; font-style: italic; color: #6B5137">Tap an ingredient to put it on your shopping list.</p>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <sc-for list="{{ ing }}" as="i" hint-placeholder-count="6">
+          <li style="border-bottom: 1px solid #D9C6A2">
+          <button type="button" onClick="{{ i.toggle }}" aria-pressed="{{ i.pressed }}" style="width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 8px 0; min-height: 44px; background: none; border: 0; font: inherit; color: #3A2716; text-align: left; cursor: pointer">
+            <span aria-hidden="true" style="flex: none; align-self: center; width: 24px; height: 24px; border-radius: 12px; border: 1.5px solid {{ i.ring }}; background: {{ i.fill }}; color: #FBF1DC; display: flex; align-items: center; justify-content: center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ i.mark }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2l2 11h11l2-8H6.5"></path><circle cx="9" cy="20" r="1"></circle><circle cx="17" cy="20" r="1"></circle></svg>
+            </span>
+            <span style="display: flex; flex-direction: column; min-width: 0">
+              <span style="font-size: 17px">{{ i.name }}</span>
+              <sc-if value="{{ i.subNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-style: italic; color: #8E2F23">{{ i.subNote }}</span></sc-if>
+            </span>
+            <span aria-hidden="true" style="flex: 1; min-width: 12px; border-bottom: 1px dotted #A8865A; transform: translateY(-4px)"></span>
+            <span style="text-align: right; flex: none; max-width: 45%">
+              <span style="display: block; font-size: 17px; font-weight: 600">{{ i.amount }}</span>
+              <sc-if value="{{ i.orig }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 13px; font-style: italic; color: #6B5137">was {{ i.orig }}</span></sc-if>
+            </span>
+          </button>
+          </li>
+        </sc-for>
+      </ul>
+      <h2 style="margin: 8px 0 0; font-family: 'Playfair Display', serif; font-size: 22px; font-variant: small-caps; letter-spacing: 1px">Directions</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+          <li style="display: flex; gap: 12px">
+            <span style="flex: none; width: 34px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 24px; line-height: 1.1; color: #8E2F23">{{ s.n }}</span>
+            <span style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 17px; line-height: 1.5">{{ s.text }}</span>
+              <sc-if value="{{ s.timerText }}" hint-placeholder-val="{{ false }}">
+                <span style="align-self: flex-start; font-size: 14px; font-style: italic; padding: 2px 10px; border: 1px solid #4F6136; border-radius: 12px; color: #3E4D2A">Timer · {{ s.timerText }}</span>
+              </sc-if>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+      <h2 style="margin: 8px 0 0; font-family: 'Playfair Display', serif; font-size: 22px; font-variant: small-caps; letter-spacing: 1px">Notes</h2>
+      <label style="display: block">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Notes</span>
+        <textarea onChange="{{ onNotes }}" placeholder="Your notes…" style="width: 100%; height: 112px; box-sizing: border-box; padding: 0 4px; border: 0; background: repeating-linear-gradient(transparent 0 27px, #D9C6A2 27px 28px); line-height: 28px; font-family: 'EB Garamond', serif; font-size: 17px; font-style: italic; color: #3A2716; resize: none; outline: none">{{ r.notes }}</textarea>
+      </label>
+      <button type="button" onClick="{{ del }}" style="align-self: center; min-height: 44px; margin-top: 6px; background: none; border: 0; font: inherit; font-size: 15px; font-style: italic; color: #8E2F23; text-decoration: underline; cursor: pointer">{{ delLabel }}</button>
+    </div>
+  </div>
+  <div style="padding: 12px 22px 24px; border-top: 1px solid #C9AE84; background: #EFE2C3; position: relative; z-index: 6">
+    <a href="Cook.dc.html" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer; font-size: 19px; letter-spacing: 1px">Cook</a>
+  </div>
+  </sc-if>
+  <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: -5px; border-radius: 3px; pointer-events: none; z-index: 5"></div>
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply; z-index: 5"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 0"></feColorMatrix></filter><rect width="390" height="844" filter="url(#paper)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function go(s) { location.hash = s; }
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { confirmDel: false }; }
+  onShow() { this.state = { confirmDel: false }; }
+  renderVals() {
+    const r = RB.current();
+    if (!r) return { none: true, some: false };
+    const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'];
+    const fmtT = s => s >= 3600 ? Math.floor(s / 3600) + ' h ' + (Math.round(s % 3600 / 60) ? Math.round(s % 3600 / 60) + ' min' : '') : Math.round(s / 60) + ' min';
+    const meta = [];
+    if (r.minutes) meta.push({ t: r.minutes + ' min' });
+    if (r.servings) meta.push({ t: r.servings + ' portions' });
+    meta.push({ t: r.ingredients.length + ' ingredients' });
+    return {
+      none: false, some: true, r, art: RB_ingredientArt(r), hasUrl: !!r.url, metaList: meta,
+      ing: r.ingredients.map((i, k) => {
+        const on = RB.onList(r, k);
+        return { name: i.name, amount: i.amount || '', orig: i.orig || '', subNote: i.subNote || '', pressed: on ? 'true' : 'false',
+          ring: on ? '#8E2F23' : '#A8865A', fill: on ? '#8E2F23' : 'transparent', mark: on ? '#FBF1DC' : '#A8865A',
+          toggle: () => { RB.toggleItem(r, k); this.forceUpdate(); } };
+      }),
+      allLabel: r.ingredients.every((i, k) => RB.onList(r, k)) ? 'Remove all' : 'Add all',
+      toggleAll: () => { RB.addAll(r, !r.ingredients.every((i, k) => RB.onList(r, k))); this.forceUpdate(); },
+      steps: r.steps.map((s, k) => ({ n: roman[k] || String(k + 1), text: s.text, timerText: s.timer ? fmtT(s.timer) : '' })),
+      cycleCat: () => { r.cat = RB.CATS[(RB.CATS.indexOf(r.cat) + 1) % RB.CATS.length]; RB.update(r); },
+      onNotes: e => { r.notes = e.target.value; RB.save(); },
+      delLabel: this.state.confirmDel ? 'Tap again to remove it' : 'Remove from my book',
+      del: () => { if (!this.state.confirmDel) { this.setState({ confirmDel: true }); return; } RB.remove(r.id); go('Main'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

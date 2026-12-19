@@ -39,6 +39,10 @@ To read Instagram, Facebook or TikTok posts that need a login, sign in once in T
 
 <sub>SHA-256 of Tastique.apk: 6f86b81549e12813a1f03d228c4c5b04e7644158f8f8f876e541014ef565c8f0</sub>
 
+## Source code
+
+The full source code is in [`source/`](source/), with notes on how it's put together and how to build it. It is published for reading only.
+
 ## License
 
-© 2026 Marko. All rights reserved. You may download and install Tastique for personal use. Copying, modifying or redistributing the app or its artwork is not allowed without permission. See [LICENSE](LICENSE).
+© 2026 Marko. All rights reserved. You may download and install Tastique for personal use. The source code is published for reading only. Copying, modifying or redistributing the app, its code or its artwork is not allowed without permission. See [LICENSE](LICENSE).
