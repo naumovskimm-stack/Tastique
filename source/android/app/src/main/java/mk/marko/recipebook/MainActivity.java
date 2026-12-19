@@ -198,8 +198,12 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (loginPanel != null) { closeLogin(); return; }
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // on the recipe book itself, Back leaves the app instead of walking through old pages
+        web.evaluateJavascript("location.hash", v -> {
+            String h = v == null ? "" : v.replace("\"", "");
+            if ((h.isEmpty() || h.equals("#") || h.equals("#Main") || h.equals("null")) || !web.canGoBack()) MainActivity.super.onBackPressed();
+            else web.goBack();
+        });
     }
 
     private void js(final String code) {
@@ -523,7 +527,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "0.7";
+            return "0.8";
         }
     }
 

@@ -6,12 +6,28 @@
 
   // ---------------------------------------------------------------- storage
   var db = { recipes: [], shop: { items: [], done: {} }, current: null };
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) db = Object.assign(db, saved); } catch (e) {}
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && typeof saved === 'object') db = Object.assign(db, saved); }
+  catch (e) { try { if (!localStorage.getItem(KEY + '.broken')) localStorage.setItem(KEY + '.broken', localStorage.getItem(KEY)); } catch (e2) {} }
+  // never let one damaged recipe break the app
+  if (!Array.isArray(db.recipes)) db.recipes = [];
+  db.recipes = db.recipes.filter(function (r) { return r && r.id; });
+  db.recipes.forEach(function (r) {
+    if (typeof r.title !== 'string' || !r.title.trim()) r.title = 'My recipe';
+    if (!Array.isArray(r.ingredients)) r.ingredients = [];
+    r.ingredients = r.ingredients.filter(function (g) { return g && typeof g.name === 'string'; });
+    if (!Array.isArray(r.steps)) r.steps = [];
+    r.steps = r.steps.map(function (st) { return typeof st === 'string' ? { text: st, timer: null } : st; }).filter(function (st) { return st && typeof st.text === 'string'; });
+    if (!Array.isArray(r.tags)) r.tags = [];
+    if (CATS.indexOf(r.cat) < 0) r.cat = 'Dinner';
+  });
+  if (!db.shop || typeof db.shop !== 'object') db.shop = { items: [], done: {} };
   if (!db.shop.items) {  // older versions kept whole recipes on the list
     var old = db.shop.ids || []; db.shop = { items: [], done: db.shop.done || {} };
     old.forEach(function (id) { var r = db.recipes.filter(function (x) { return x.id === id; })[0]; if (r) r.ingredients.forEach(function (g, i) { db.shop.items.push(shopItem(r, i)); }); });
   }
   delete db.pantry;
+  if (!db.shop.done || typeof db.shop.done !== 'object') db.shop.done = {};
+  db.shop.items = (db.shop.items || []).filter(function (x) { return x && x.key && db.recipes.some(function (r) { return r.id === x.rid; }); });
   function shopItem(r, i) { var g = r.ingredients[i]; return { rid: r.id, i: i, key: g.key || g.name.toLowerCase(), name: g.name.split(',')[0], amount: g.amount || '', value: g.value, unit: g.unit, from: r.title }; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
   function rerender() { if (window.__rerender) window.__rerender(); }
@@ -30,6 +46,8 @@
     if (document.documentElement && document.documentElement.classList) document.documentElement.classList.toggle('dark', dark);
     try { if (window.Tastique && window.Tastique.setDark) window.Tastique.setDark(dark); } catch (e) {}
   }
+  // a link shared from another app while Tastique is already open, on any screen
+  window.__onShared = function (t) { window.__SHARED__ = t; if (window.__go) window.__go('Share'); };
   window.__applyTheme = applyTheme;
   try { applyTheme(); } catch (e) {}
   function cap(s) { s = s.trim(); return s ? s[0].toUpperCase() + s.slice(1) : s; }
@@ -45,13 +63,13 @@
   var QS = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?\\s*[½¼¾⅓⅔⅛⅜⅝⅞⅕]?|[½¼¾⅓⅔⅛⅜⅝⅞⅕])';
   var QTY = '(' + QS + ')(?:\\s*(?:-|–|to|до)\\s*(' + QS + '))?';
   var UNITS = [
-    ['fluid ounces?|fl\\.? ?oz', 'floz'], ['tablespoons?|tbsps?|tbls?|tbs|с\\.?\\s?л\\.?|лажици?', 'tbsp'],
-    ['teaspoons?|tsps?|ч\\.?\\s?л\\.?|лажички?', 'tsp'], ['cups?|чаши?|шолји?|шолја', 'cup'],
+    ['fluid ounces?|fl\\.? ?oz', 'floz'], ['tablespoons?|tbsps?|tbls?|tbs|с\\.?\\s?л\\.?|(?:супен[аи] )?лажиц[аи]', 'tbsp'],
+    ['teaspoons?|tsps?|ч\\.?\\s?л\\.?|(?:кафен[аи] )?лажичк[аи]', 'tsp'], ['cups?|чаш[аи]|шолј[аи]', 'cup'],
     ['ounces?|oz', 'oz'], ['pounds?|lbs?', 'lb'], ['kilograms?|kilos?|kg|кг', 'kg'], ['grams?|gr?|гр?', 'g'],
     ['millilit(?:er|re)s?|ml|мл', 'ml'], ['decilit(?:er|re)s?|dl|дл', 'dl'], ['lit(?:er|re)s?|l|л', 'l'],
     ['pints?', 'pint'], ['quarts?', 'quart'], ['gallons?', 'gallon'], ['sticks?', 'stick'],
     ['pinch(?:es)?|прстофат', 'pinch'], ['dash(?:es)?', 'dash'], ['cloves?|чешн?и?ња?', 'clove'],
-    ['cans?|tins?|конзерв[аи]', 'can'], ['packages?|packets?|pkgs?|sachets?|кесичк[аи]', 'pack'],
+    ['cans?|tins?|конзерв[аи]', 'can'], ['packages?|packs?|packets?|pkgs?|sachets?|envelopes?|кесичк[аи]|пакет(?:и|че)?', 'pack'],
     ['slices?', 'slice'], ['handfuls?', 'handful'], ['bunch(?:es)?', 'bunch'], ['sprigs?', 'sprig'], ['pieces?|pcs|парчиња', 'piece']
   ];
   var UNIT_RE = UNITS.map(function (u) { return u[0]; }).join('|');
@@ -72,11 +90,11 @@
     ['parmesan|пармезан', 100], ['feta|сирење', 150], ['cream cheese', 232], ['ricotta|урда', 246], ['mascarpone', 240], ['cottage cheese', 225],
     ['cheese|кашкавал', 113], ['greek yogurt|yogurt|yoghurt|јогурт', 245], ['sour cream|павлака', 230], ['mayonnaise|mayo|мајонез', 220],
     ['breadcrumbs|bread crumbs|презла', 108], ['panko', 50], ['shredded coconut|coconut flakes|desiccated', 85], ['raisin', 145], ['cranberr', 120],
-    ['blueberr|raspberr', 145], ['strawberr', 160], ['spinach|спанаќ', 30], ['onion|кромид', 160], ['tomato paste', 260], ['tomato|домат', 180],
+    ['blueberr|raspberr', 145], ['strawberr', 160], ['spinach|спанаќ', 30], ['onion|кромид', 160], ['tomato paste|curry paste|tahini|miso|harissa|pesto', 260], ['tomato|домат', 180],
     ['corn', 165], ['peas|грашок', 145], ['beans|chickpea|грав', 180], ['mushroom|печурк', 70], ['carrot|морков', 110], ['parsley|cilantro|coriander|basil|dill|herbs|магдонос', 30],
     ['banana|банан', 225], ['pumpkin', 245], ['flax|chia', 165], ['sesame', 144], ['salt|сол', 288], ['baking powder|прашок за пециво', 192],
     ['baking soda|bicarbonate|сода бикарбона', 240], ['yeast|квасец', 144],
-    ['cinnamon|paprika|cumin|turmeric|nutmeg|ginger powder|ground ginger|garlic powder|onion powder|chili|oregano|thyme|pepper|spice|seasoning|cimet|цимет|пипер|бибер', 120]
+    ['garam masala|curry powder|masala|chili flakes|chilli flakes|red pepper flakes|cinnamon|paprika|cumin|turmeric|nutmeg|ginger powder|ground ginger|garlic powder|onion powder|chili|oregano|thyme|pepper|spice|seasoning|cimet|цимет|пипер|бибер', 120]
   ];
   var LIQUID = /water|milk|cream|buttermilk|kefir|stock|broth|juice|oil|vinegar|wine|soy sauce|sauce|extract|syrup|coffee|espresso|beer|rum|liqueur|вода|млеко|масло|сок|оцет|вино|кефир/i;
   function density(name) { if (/buttermilk|млеко|milk\b/i.test(name)) return null; for (var i = 0; i < DENS.length; i++) if (new RegExp(DENS[i][0], 'i').test(name)) return DENS[i][1]; return null; }
@@ -102,7 +120,7 @@
       var ml = val * ML[unit], d = density(name);
       if (d && !(LIQUID.test(name) && !/\bbutter\b|honey|peanut|mayo|yogurt|cream cheese|sour cream/i.test(name)))
         return { value: round(ml / 240 * d), unit: 'g', converted: true };
-      return { value: round(ml), unit: 'ml', converted: true };
+      return ml >= 1000 ? { value: Math.round(ml / 10) / 100, unit: 'l', converted: true } : { value: round(ml), unit: 'ml', converted: true };
     }
     if (unit === 'l' || unit === 'dl' || unit === 'ml') { var m2 = val * ML[unit]; return { value: m2 >= 1000 ? Math.round(m2 / 10) / 100 : round(m2), unit: m2 >= 1000 ? 'l' : 'ml', converted: false }; }
     if (unit && GR[unit] != null) {
@@ -136,21 +154,41 @@
       var re2 = new RegExp('^(.*?)\\s*[-–:]?\\s*' + QTY + '\\s*(' + UNIT_RE + ')\\.?\\s*$', 'i');
       var m2 = s.match(re2);
       if (m2 && m2[1]) { name = m2[1]; q = num(m2[2]); q2 = m2[3] ? num(m2[3]) : null; unit = unitKey(m2[4]); origTxt = s.slice(m2[1].length).replace(/^[\s\-–:]+/, ''); }
-      else return { name: cap(s.replace(/[,:]$/, '')), amount: '', orig: '', key: coreName(s) };
+      else if ((m2 = s.match(new RegExp('^(.*?\\p{L})\\s*[-–:]\\s*' + QTY + '\\s*$', 'iu')))) { name = m2[1]; q = num(m2[2]); q2 = m2[3] ? num(m2[3]) : null; unit = null; origTxt = ''; }
+      else {
+        var tt = s.match(/^(.*?)[\s,(]*(to taste|as needed|as required|optional|по вкус|по желба)\)?\.?$/i);
+        if (tt && tt[1]) return { name: cap(tt[1].replace(/[,:]$/, '')), amount: tt[2].toLowerCase(), orig: '', key: coreName(tt[1]) };
+        return { name: cap(s.replace(/[,:]$/, '')), amount: '', orig: '', key: coreName(s) };
+      }
+    }
+    // "1 (14 oz) can tomatoes": the size in brackets is the real amount
+    var lead = name.match(/^\(([^)]*)\)\s*(?:(cans?|tins?|packages?|packets?|jars?|bags?|boxes|box|bottles?|cartons?|containers?|blocks?)\s+)?(.*)$/i);
+    if (lead) {
+      var lm = lead[1].match(new RegExp('^(?:about )?' + QTY + '\\s*(' + UNIT_RE + ')\\.?(?:\\s.*)?$', 'i'));
+      var lu = lm && unitKey(lm[3]);
+      if (lm && lu && (ML[lu] != null || GR[lu] != null) && (!unit || unit === 'can' || unit === 'pack' || lead[2])) {
+        var mult = q || 1, lq = num(lm[1]) * mult, lq2 = lm[2] ? num(lm[2]) * mult : null;
+        var lc = toMetric(lq, lq2, lu, lead[3]);
+        if (lc) { name = lead[3]; origTxt = (origTxt + ' (' + lead[1] + ')' + (lead[2] ? ' ' + lead[2] : '')).trim(); q = lq; q2 = lq2; unit = lu; }
+      } else name = lead[3] ? (lead[2] ? lead[2] + ' ' : '') + lead[3] : name; // "1 cup (2 sticks) butter"
     }
     // a metric amount given in brackets wins: "2 cups (250 g) flour"
     var br = name.match(/^\(([^)]*)\)\s*(.*)$/) || name.match(/^(.*?)\s*\(([^)]*\d[^)]*)\)\s*$/);
     var metric = null;
     if (br) {
       var inner = br[1].indexOf('(') < 0 && /\d/.test(br[1]) && /^\(/.test(name) ? br[1] : br[2];
-      var mm = inner && inner.match(new RegExp(QTY + '\\s*(g|grams?|ml|kg|l)\\b', 'i'));
+      var mm = inner && inner.match(new RegExp(QTY + '\\s*(g|grams?|ml|kg|l|гр?|мл|кг|л)(?![\\p{L}])', 'iu'));
       if (mm) { metric = toMetric(num(mm[1]), mm[2] ? num(mm[2]) : null, unitKey(mm[3]), name); name = name.replace('(' + inner + ')', '').trim(); }
     }
     name = name.replace(/^of\s+/i, '').replace(/\s+/g, ' ').replace(/[,;:.]\s*$/, '').trim();
-    var conv = metric || toMetric(q, q2, unit, name);
+    var conv = metric || toMetric(q, q2, unit, name), rangeTxt = '';
+    if (!metric && q2 != null && !isNaN(q2) && q2 !== q) {
+      var c1 = toMetric(q, null, unit, name), c2 = toMetric(q2, null, unit, name);
+      if (c1 && c2 && c1.unit === c2.unit && c1.value !== c2.value) { conv = c2; rangeTxt = amountText(c1).replace(/\s*(g|ml|kg|l)$/, '') + '–' + amountText(c2); }
+    }
     var unitWord = unit && UNIT_LABEL[unit] == null && unit !== 'g' && unit !== 'ml' && unit !== 'kg' && unit !== 'l' && unit !== 'dl';
     return {
-      name: cap(name || s), amount: amountText(conv),
+      name: cap(name || s), amount: rangeTxt || amountText(conv),
       orig: conv && conv.converted ? origTxt.replace(/\s+/g, ' ') : '',
       value: conv ? conv.value : null, unit: conv ? conv.unit : null,
       key: coreName(name || s), imperial: !!unitWord
@@ -159,9 +197,20 @@
 
   /* Convert measures inside free text (steps). */
   function convertText(t) {
-    t = t.replace(/(\d{3})\s*(?:°|º|degrees?)?\s*F(?:ahrenheit)?\b/g, function (m, f) { return Math.round((f - 32) * 5 / 9 / 5) * 5 + ' °C'; });
+    function toC(f) { return Math.round((f - 32) * 5 / 9 / 10) * 10 + ' °C'; }
+    // both given: keep the Celsius one
+    t = t.replace(/(\d{3})\s*(?:°|º)?\s*F\b\s*\(\s*(?:about\s*)?(\d{2,3})\s*(?:°|º)?\s*C\s*\)/gi, '$2 °C')
+         .replace(/(\d{2,3}\s*(?:°|º)\s*C)\s*\(\s*\d{3}\s*(?:°|º)?\s*F\s*\)/gi, '$1')
+         .replace(/(\d{2,3}\s*(?:°|º)\s*C)\s*\/\s*\d{3}\s*(?:°|º)?\s*F\b/gi, '$1')
+         .replace(/\d{3}\s*(?:°|º)?\s*F\s*\/\s*(\d{2,3})\s*(?:°|º)?\s*C\b/gi, '$1 °C');
+    t = t.replace(/(\d{3})\s*(?:°|º|degrees?)?\s*F(?:ahrenheit)?\b/g, function (m, f) { return toC(f); });
+    // "400 degrees" and "bake at 350" in an oven step: these are Fahrenheit
+    t = t.replace(/(\d{3})\s*(?:°|º)?\s*degrees?(?!\s*(?:C|celsius|Ц))/gi, function (m, f) { return +f >= 250 && +f <= 550 ? toC(f) : m; });
+    if (/oven|bake|baking|roast|broil/i.test(t)) t = t.replace(/\b(at|to)\s+(\d{3})(?!\s*(?:°|º|degrees?|C\b|F\b|g\b|ml\b|\d|[.,]\d))/gi, function (m, w, f) { return +f >= 275 && +f <= 525 ? w + ' ' + toC(f) : m; });
+    function cm(v) { v = v * 2.54; return v < 1 ? String(Math.round(v * 10) / 10).replace(/^0\./, '0.') : String(Math.round(v)); }
     t = t.replace(/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(?:-|\s)?(?:inch(?:es)?|in\.|")/gi, function (m, a, b) { return Math.round(a * 2.54) + ' × ' + Math.round(b * 2.54) + ' cm'; });
-    t = t.replace(/(\d+(?:\.\d+)?)\s*(?:-|\s)?(?:inch(?:es)?|")(?=\W|$)/gi, function (m, a) { return Math.round(a * 2.54 * 2) / 2 + ' cm'; });
+    t = t.replace(new RegExp('(' + QS + ')\\s*(?:-|\\s)?(?:inch(?:es)?|")(?=\\W|$)', 'gi'), function (m, a) { return cm(num(a)) + ' cm'; });
+    t = t.replace(/\ban (\d)/g, function (m, d) { return /^8/.test(d) ? m : 'a ' + d; }).replace(/\ba (8\d* )/g, 'an $1');
     var re = new RegExp(QTY + '\\s*(cups?|tablespoons?|tbsps?|tbs|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|sticks?|fl\\.? ?oz)\\b\\.?(\\s+(?:of\\s+)?[a-zA-Z][a-zA-Z\\- ]{0,25})?', 'gi');
     return t.replace(re, function (all, a, b, u, rest) {
       var c = toMetric(num(a), b ? num(b) : null, unitKey(u), rest || '');
@@ -212,13 +261,32 @@
     if (stepLine(l)) return false;
     if (QTY_START().test(l) && l.length < 90) return true;
     if (new RegExp(QTY + '\\s*(?:' + UNIT_RE + ')\\.?\\s*$', 'i').test(l) && l.length < 60) return true;
+    if (new RegExp('^[\\p{L}][\\p{L} \'’]{1,30}\\s*[-–:]\\s*' + QTY + '\\s*(?:' + UNIT_RE + ')?\\.?\\s*$', 'iu').test(l)) return true;
     if (/^[\-–•▪*✓✔]\s*\S/.test(l) && l.length < 80) return true;
     if (ING_HINT.test(l) && l.length < 90) return true;
     return false;
   }
   function stripNum(l) { return l.replace(/^(?:step\s*)?\d+\s*[.):\-]\s*/i, '').replace(/^[\-–•▪*✓✔]\s*/, '').trim(); }
 
+  // a whole recipe in one paragraph, with the ingredients as a comma list
+  function oneParagraph(text) {
+    var t = String(text || '').trim();
+    if (/\n\s*\S[\s\S]*\n/.test(t)) return null;
+    if (/(?:ingredients?|состојки)\s*:/i.test(t)) return null;
+    var listRe = new RegExp('(?:^|[:,;]\\s*|\\band\\s+)' + QTY + '\\s*(?:' + UNIT_RE + ')?\\.?\\s+[\\p{L}]', 'giu');
+    var hits = t.match(listRe); if (!hits || hits.length < 3) return null;
+    var colon = t.search(/:\s*/), title = '';
+    var start = 0;
+    if (colon > 0 && colon < 60 && !/\d/.test(t.slice(0, colon))) { title = t.slice(0, colon).trim(); start = colon + 1; }
+    var rest = t.slice(start), end = rest.search(/\.\s+(?=[A-ZА-Ш])/u);
+    var list = end > 0 ? rest.slice(0, end) : rest, after = end > 0 ? rest.slice(end + 1).trim() : '';
+    var items = list.split(/\s*[,;]\s*|\s+and\s+(?=[\d½¼¾⅓⅔])/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (items.length < 3) return null;
+    return (title ? title + '\n' : '') + 'Ingredients\n' + items.join('\n') + (after ? '\nInstructions\n' + after.split(/(?<=[.!?])\s+(?=[A-ZА-Ш])/u).join('\n') : '');
+  }
+
   function parseText(text) {
+    var op = oneParagraph(text); if (op) text = op;
     var raw = String(text || '').replace(/\r/g, '').split('\n');
     var lines = [];
     for (var i = 0; i < raw.length; i++) {
@@ -235,7 +303,7 @@
         var body = inl[2], rest = '', cut = body.search(/[.!]\s+(?=[A-ZА-Ш])/u);
         if (/^ingredient|^состојки/i.test(inl[1]) && cut > 0) { rest = body.slice(cut + 1).trim(); body = body.slice(0, cut); }
         lines.push(inl[1]);
-        if (/^ingredient|^состојки/i.test(inl[1])) body.split(/\s*;\s*|\s*,\s*(?=\d|[½¼¾⅓⅔])|\s*,\s+(?=(?:a |an |some )?[a-zа-ш]+(?:\s[a-zа-ш]+)?\s*(?:,|$))/u).forEach(function (p) { if (p.trim()) lines.push(p.trim()); });
+        if (/^ingredient|^состојки/i.test(inl[1])) body.split(/\s*;\s*|\s*,\s*(?=\d|[½¼¾⅓⅔])|\s*,\s+(?=(?:a |an |some )?[a-zа-ш-]+(?:\s[a-zа-ш-]+)?\s*(?:,|$))/u).forEach(function (p) { if (p.trim()) lines.push(p.trim()); });
         else body.split(/(?<=[.!?])\s+(?=[A-ZА-Ш])/u).forEach(function (p) { lines.push(p); });
         if (rest) { lines.push('Instructions'); rest.split(/(?<=[.!?])\s+(?=[A-ZА-Ш])/u).forEach(function (p) { lines.push(p); }); }
         continue;
@@ -396,6 +464,7 @@
     if (!t) for (var j = 0; j < segs.length && !t; j++) { var c = cleanSeg(segs[j]); if (c && !JUNK.test(c) && c.split(' ').length <= 6 && !looksIngredient(segs[j])) t = c; }
     if (!t) {
       var keys = (ings || []).map(function (g) { return g.key; }).filter(function (k) { return k && !/salt|pepper|water|\boil|sugar|flour|\bbutter\b|egg|milk|baking/.test(k); });
+      if (!keys.length) keys = (ings || []).map(function (g) { return g.key; }).filter(function (k) { return k && !/salt|pepper|water|\boil\b/.test(k); });
       t = keys.length ? keys.slice(0, 2).join(' and ') + ' ' + ({ Desserts: 'cake', Breakfast: 'breakfast', Snacks: 'bites' }[arguments[3]] || 'dish') : 'My recipe';
     }
     if (/[\u0400-\u04FF]/.test(t)) return cap(t.split(' ').slice(0, 5).join(' '));
@@ -742,7 +811,7 @@
     pending: null,
     importUrl: function (input) {
       var url = findUrl(input);
-      if (!url) return Promise.reject(new Error('That doesn’t look like a link.'));
+      if (!url) return Promise.reject(new Error('notLink'));
       var src = srcName(url), h = host(url), job;
       if (/instagram/.test(h)) job = readInstagram(url);
       else if (/tiktok/.test(h)) job = readTikTok(url).catch(function () { return readPage(url); }).catch(function () { return readSeen(url, 'TikTok'); });
@@ -791,12 +860,24 @@
     },
     rename: function (r, name) { name = String(name || '').trim(); if (!name) return false; r.title = cap(name); save(); return true; },
     applySub: function (flagIndex, choice) {
-      var p = RB.pending, f = p.flags[flagIndex], g = p.recipe.ingredients[f.i];
-      if (choice) { g.subNote = 'in place of ' + g.name.toLowerCase(); g.name = cap(choice); g.key = coreName(choice.split(/,| with /)[0]); }
+      var p = RB.pending; if (!p || !p.flags[flagIndex]) return;
+      var f = p.flags[flagIndex], g = p.recipe.ingredients[f.i];
+      if (choice) {
+        var oldKey = g.key, newName = String(choice).trim();
+        g.subNote = 'in place of ' + g.name.toLowerCase(); g.name = cap(newName); g.key = coreName(newName.split(/,| with /)[0]);
+        // the steps should talk about what you're really using
+        var word = (oldKey || '').trim();
+        if (word && word.length > 2 && p.recipe.steps) {
+          var re = new RegExp('(^|[^\\p{L}])(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'giu');
+          var lower = g.key.toLowerCase();
+          p.recipe.steps.forEach(function (st) { if (st && st.text) st.text = st.text.replace(re, function (m, pre) { return pre + lower; }); });
+        }
+      }
     },
     commit: function () {
+      if (!RB.pending) return RB.current();  // a second tap on Save
       var r = RB.pending.recipe; delete r._converted;
-      db.recipes.unshift(r); db.current = r.id; RB.pending = null; save(); return r;
+      if (!db.recipes.some(function (x) { return x.id === r.id; })) db.recipes.unshift(r); db.current = r.id; RB.pending = null; save(); return r;
     },
     update: function (r) { save(); rerender(); },
     remove: function (id) {
@@ -822,8 +903,11 @@
     importJson: function (s) {
       var j = JSON.parse(s); if (!j || !Array.isArray(j.recipes)) throw new Error('bad');
       var ids = {}; db.recipes.forEach(function (r) { ids[r.id] = 1; });
-      j.recipes.forEach(function (r) { if (!ids[r.id]) db.recipes.push(r); });
-      save(); return j.recipes.length;
+      var good = j.recipes.filter(function (r) { return r && r.id && typeof r.title === 'string' && Array.isArray(r.ingredients) && Array.isArray(r.steps); });
+      if (j.recipes.length && !good.length) throw new Error('bad');
+      var added = 0;
+      good.forEach(function (r) { if (!ids[r.id]) { if (RB.CATS.indexOf(r.cat) < 0) r.cat = 'Dinner'; if (!Array.isArray(r.tags)) r.tags = []; db.recipes.push(r); ids[r.id] = 1; added++; } });
+      save(); rerender(); return added;
     }
   };
 })();

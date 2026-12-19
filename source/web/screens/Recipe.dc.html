@@ -24,8 +24,17 @@ input::placeholder,textarea::placeholder{color:#7A644A}
   <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 20px">
     <div style="padding: 18px 18px 0; display: flex; align-items: center; justify-content: space-between">
       <a href="Main.dc.html" aria-label="Back to recipes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #3A2716"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
-      <button type="button" onClick="{{ cycleCat }}" aria-label="Change chapter" style="height: 40px; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: transparent; color: #3A2716; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; display: flex; align-items: center; gap: 6px; cursor: pointer">{{ r.cat }}
+      <div style="position: relative">
+      <button type="button" onClick="{{ toggleCat }}" aria-expanded="{{ catOpenS }}" aria-label="Change chapter" style="height: 40px; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: transparent; color: #3A2716; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; display: flex; align-items: center; gap: 6px; cursor: pointer">{{ r.cat }}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"></path></svg></button>
+        <sc-if value="{{ catOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" style="position: absolute; right: 0; top: 46px; z-index: 8; min-width: 160px; padding: 6px; background: #F8F0DC; border: 1px solid #C9AE84; border-radius: 6px; box-shadow: 2px 3px 8px rgba(90,60,25,0.12); background: #FBF4E2; box-shadow: 0 8px 24px rgba(60,40,20,0.25); display: flex; flex-direction: column">
+            <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+              <button type="button" role="menuitemradio" aria-checked="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 44px; padding: 0 12px; text-align: left; border: 0; border-radius: 3px; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'Playfair Display', serif; font-size: 16px; font-style: italic; cursor: pointer">{{ c.n }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
     </div>
     <div style="margin: 0 auto; width: 290px; height: 196px; border-radius: 50%; background: #F6EBCF; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 30px rgba(140,100,50,0.18)"><img src="{{ art }}" alt="" style="width: 276px; height: 200px; object-fit: contain; display: block"></div>
     <div class="keep" style="position: relative; margin-top: 18px">
@@ -100,8 +109,8 @@ input::placeholder,textarea::placeholder{color:#7A644A}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 function go(s) { location.hash = s; }
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { confirmDel: false }; }
-  onShow() { this.state = { confirmDel: false }; }
+  constructor(props) { super(props); this.state = { confirmDel: false, catOpen: false }; }
+  onShow() { this.state = { confirmDel: false, catOpen: false }; }
   renderVals() {
     const r = RB.current();
     if (!r) return { none: true, some: false };
@@ -122,7 +131,9 @@ class Component extends DCLogic {
       allLabel: r.ingredients.every((i, k) => RB.onList(r, k)) ? 'Remove all' : 'Add all',
       toggleAll: () => { RB.addAll(r, !r.ingredients.every((i, k) => RB.onList(r, k))); this.forceUpdate(); },
       steps: r.steps.map((s, k) => ({ n: roman[k] || String(k + 1), text: s.text, timerText: s.timer ? fmtT(s.timer) : '' })),
-      cycleCat: () => { r.cat = RB.CATS[(RB.CATS.indexOf(r.cat) + 1) % RB.CATS.length]; RB.update(r); },
+      catOpen: !!this.state.catOpen, catOpenS: this.state.catOpen ? 'true' : 'false', toggleCat: () => this.setState({ catOpen: !this.state.catOpen }),
+      cats: RB.CATS.map(c => ({ n: c, on: c === r.cat ? 'true' : 'false', bg: c === r.cat ? '#3A2716' : 'transparent', fg: c === r.cat ? '#F6E8C8' : '#3A2716',
+        pick: () => { r.cat = c; this.state.catOpen = false; RB.update(r); } })),
       onNotes: e => { r.notes = e.target.value; RB.save(); },
       delLabel: this.state.confirmDel ? 'Tap again to remove it' : 'Remove from my book',
       del: () => { if (!this.state.confirmDel) { this.setState({ confirmDel: true }); return; } RB.remove(r.id); go('Main'); }

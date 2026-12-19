@@ -3,7 +3,7 @@
 <h1 align="center">Tastique</h1>
 <p align="center"><i>A vintage recipe book for your Android phone.</i></p>
 
-<p align="center"><a href="https://github.com/naumovskimm-stack/Tastique/raw/main/Tastique.apk"><b>⬇ Download Tastique.apk</b></a> &nbsp;·&nbsp; version 0.7.1 &nbsp;·&nbsp; Android 8 or newer</p>
+<p align="center"><a href="https://github.com/naumovskimm-stack/Tastique/raw/main/Tastique.apk"><b>⬇ Download Tastique.apk</b></a> &nbsp;·&nbsp; version 0.8 &nbsp;·&nbsp; Android 8 or newer</p>
 
 Share a recipe from Instagram, TikTok, YouTube, Facebook or any recipe website, and Tastique writes it into your book: the ingredients, the steps and a short name, with everything converted to grams, millilitres and °C.
 
@@ -37,7 +37,7 @@ New versions install over the old one and keep your recipes.
 
 To read Instagram, Facebook or TikTok posts that need a login, sign in once in Tastique's Settings. The login goes straight to that app's own page; Tastique never sees your password.
 
-<sub>SHA-256 of Tastique.apk: 6f86b81549e12813a1f03d228c4c5b04e7644158f8f8f876e541014ef565c8f0</sub>
+<sub>SHA-256 of Tastique.apk: 3f1ba13f244f929f7a486f6bf62823311bd7a1d572aa7c9fdde26512d40165e2</sub>
 
 ## Source code
 

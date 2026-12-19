@@ -58,6 +58,7 @@ class Component extends DCLogic {
   onShow() { this.state = { fi: 0, pick: 0, custom: '' }; }
   next(choice) {
     const p = RB.pending;
+    if (!p) return;
     RB.applySub(this.state.fi, choice);
     if (this.state.fi + 1 < p.flags.length) this.setState({ fi: this.state.fi + 1, pick: 0, custom: '' });
     else { RB.commit(); go('Recipe'); }

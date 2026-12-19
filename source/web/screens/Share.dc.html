@@ -39,7 +39,7 @@ input::placeholder,textarea::placeholder{color:#7A644A}
       <label style="display: flex; flex-direction: column; gap: 6px">
         <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Paste a link</span>
         <span style="display: flex; gap: 8px">
-          <input type="url" value="{{ link }}" onChange="{{ onLink }}" placeholder="https://…" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2; font: inherit; font-size: 16px; color: #3A2716">
+          <textarea rows="1" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" onChange="{{ onLink }}" placeholder="https://…" aria-label="Recipe link" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 12px 12px 0; resize: none; overflow: hidden; white-space: nowrap; line-height: 22px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2; font: inherit; font-size: 16px; color: #3A2716">{{ link }}</textarea>
           <button type="button" onClick="{{ read }}" style="flex: none; padding: 0 16px; flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer; height: 48px; font-size: 15px">Read</button>
         </span>
       </label>
@@ -132,6 +132,8 @@ class Component extends DCLogic {
   read(l) {
     const link = (l || this.state.link || '').trim();
     if (!link) return;
+    // no link in it, but a whole recipe pasted into the link box: read it as text
+    if (!/https?:\/\/|www\.|\.com\//i.test(link) && link.length > 60) { this.state.pasteText = link; this.state.link = ''; return this.readText(); }
     this.setState({ mode: 'loading', link });
     RB.importUrl(link).then(res => this.setState({ mode: 'done', res }), err => this.setState({ mode: 'error', err }));
   }
@@ -159,7 +161,9 @@ class Component extends DCLogic {
     }
     if (st.err) {
       if (st.err.message === 'login' && st.err.login) { errTitle = st.err.login + ' wants you to log in'; errText = st.err.login + ' only shows this post to people who are logged in. Log in once inside Tastique and I’ll read it for you. Your password goes to ' + st.err.login + ' only.'; }
+      else if (st.err.message === 'noRecipe' && st.err.src === 'pasted text') { errTitle = 'No ingredients found'; errText = 'I couldn’t find a list of ingredients in that text. Put each ingredient on its own line, with “Ingredients” above them and the steps below, or use Write your own.'; }
       else if (st.err.message === 'noRecipe') { errTitle = 'No recipe found'; errText = 'I opened the ' + (st.err.src || 'link') + ' post but couldn’t find a list of ingredients in it. Some recipes are only spoken in the video or shown in the pictures.'; }
+      else if (st.err.message === 'notLink') { errTitle = 'That isn’t a link'; errText = 'Copy the link with the Share button in Instagram, TikTok or your browser and paste it here, or paste the recipe text instead.'; }
       else { errTitle = 'Couldn’t read this link'; errText = st.err.message + ' Check that you’re online, or that the post is public.'; }
     }
     return {

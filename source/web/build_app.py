@@ -59,7 +59,7 @@ files['Main.dc.html'] = head('My recipe book') + ROOT + f'''  <div style="paddin
         <button type="button" onClick="{{{{ c.pick }}}}" style="flex: none; height: 40px; padding: 0 14px; border-radius: 3px; border: 1px solid #8A6A45; background: {{{{ c.bg }}}}; color: {{{{ c.fg }}}}; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; cursor: pointer">{{{{ c.c }}}}</button>
       </sc-for>
     </div>
-    <p style="margin: 0; padding: 0 26px 10px; font-size: 15px; font-style: italic; color: #6B5137">{{{{ countText }}}} · hold a recipe to delete it</p>
+    <p style="margin: 0; padding: 0 26px 10px; font-size: 15px; font-style: italic; color: #6B5137">{{{{ countText }}}}</p>
     <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 22px 80px; margin-bottom: 92px; display: flex; flex-direction: column; gap: 14px">
       <sc-for list="{{{{ list }}}}" as="r" hint-placeholder-count="3">
         <a href="Recipe.dc.html" onClick="{{{{ r.open }}}}" onPointerDown="{{{{ r.down }}}}" onPointerMove="{{{{ r.move }}}}" onPointerUp="{{{{ r.up }}}}" onPointerCancel="{{{{ r.up }}}}" onContextMenu="{{{{ r.ctx }}}}" style="display: flex; gap: 14px; align-items: center; padding: 12px; {CARD}; text-decoration: none; color: #3A2716; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none">
@@ -122,7 +122,7 @@ files['Main.dc.html'] = head('My recipe book') + ROOT + f'''  <div style="paddin
       cancelDel: () => { this.lp = null; this.setState({ del: null }); },
       empty: all.length === 0, hasRecipes: all.length > 0, cats, list, q: this.state.q,
       onQ: e => this.setState({ q: e.target.value }), noMatch: all.length > 0 && n === 0,
-      countText: n + (n === 1 ? ' recipe' : ' recipes')
+      countText: n + (n === 1 ? ' recipe' : ' recipes') + (n ? ' · hold a recipe to delete it' : '')
     };
   }
 }""")
@@ -141,7 +141,7 @@ files['Share.dc.html'] = head('Add a recipe', COOKCSS) + ROOT + f'''  <div style
       <label style="display: flex; flex-direction: column; gap: 6px">
         <span style="{SC}">Paste a link</span>
         <span style="display: flex; gap: 8px">
-          <input type="url" value="{{{{ link }}}}" onChange="{{{{ onLink }}}}" placeholder="https://…" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2; font: inherit; font-size: 16px; color: #3A2716">
+          <textarea rows="1" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" onChange="{{{{ onLink }}}}" placeholder="https://…" aria-label="Recipe link" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 12px 12px 0; resize: none; overflow: hidden; white-space: nowrap; line-height: 22px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2; font: inherit; font-size: 16px; color: #3A2716">{{{{ link }}}}</textarea>
           <button type="button" onClick="{{{{ read }}}}" style="flex: none; padding: 0 16px; {BTN}; height: 48px; font-size: 15px">Read</button>
         </span>
       </label>
@@ -228,6 +228,8 @@ files['Share.dc.html'] = head('Add a recipe', COOKCSS) + ROOT + f'''  <div style
   read(l) {
     const link = (l || this.state.link || '').trim();
     if (!link) return;
+    // no link in it, but a whole recipe pasted into the link box: read it as text
+    if (!/https?:\/\/|www\.|\.com\//i.test(link) && link.length > 60) { this.state.pasteText = link; this.state.link = ''; return this.readText(); }
     this.setState({ mode: 'loading', link });
     RB.importUrl(link).then(res => this.setState({ mode: 'done', res }), err => this.setState({ mode: 'error', err }));
   }
@@ -255,7 +257,9 @@ files['Share.dc.html'] = head('Add a recipe', COOKCSS) + ROOT + f'''  <div style
     }
     if (st.err) {
       if (st.err.message === 'login' && st.err.login) { errTitle = st.err.login + ' wants you to log in'; errText = st.err.login + ' only shows this post to people who are logged in. Log in once inside Tastique and I’ll read it for you. Your password goes to ' + st.err.login + ' only.'; }
+      else if (st.err.message === 'noRecipe' && st.err.src === 'pasted text') { errTitle = 'No ingredients found'; errText = 'I couldn’t find a list of ingredients in that text. Put each ingredient on its own line, with “Ingredients” above them and the steps below, or use Write your own.'; }
       else if (st.err.message === 'noRecipe') { errTitle = 'No recipe found'; errText = 'I opened the ' + (st.err.src || 'link') + ' post but couldn’t find a list of ingredients in it. Some recipes are only spoken in the video or shown in the pictures.'; }
+      else if (st.err.message === 'notLink') { errTitle = 'That isn’t a link'; errText = 'Copy the link with the Share button in Instagram, TikTok or your browser and paste it here, or paste the recipe text instead.'; }
       else { errTitle = 'Couldn’t read this link'; errText = st.err.message + ' Check that you’re online, or that the post is public.'; }
     }
     return {
@@ -309,6 +313,7 @@ files['Substitute.dc.html'] = head('Ingredient check') + ROOT + f'''  <div style
   onShow() { this.state = { fi: 0, pick: 0, custom: '' }; }
   next(choice) {
     const p = RB.pending;
+    if (!p) return;
     RB.applySub(this.state.fi, choice);
     if (this.state.fi + 1 < p.flags.length) this.setState({ fi: this.state.fi + 1, pick: 0, custom: '' });
     else { RB.commit(); go('Recipe'); }
@@ -337,8 +342,17 @@ files['Recipe.dc.html'] = head('Recipe') + ROOT + f'''  <svg width="0" height="0
   <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 20px">
     <div style="padding: 18px 18px 0; display: flex; align-items: center; justify-content: space-between">
       {BACK('Main.dc.html', 'Back to recipes')}
-      <button type="button" onClick="{{{{ cycleCat }}}}" aria-label="Change chapter" style="height: 40px; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: transparent; color: #3A2716; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; display: flex; align-items: center; gap: 6px; cursor: pointer">{{{{ r.cat }}}}
+      <div style="position: relative">
+      <button type="button" onClick="{{{{ toggleCat }}}}" aria-expanded="{{{{ catOpenS }}}}" aria-label="Change chapter" style="height: 40px; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: transparent; color: #3A2716; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; display: flex; align-items: center; gap: 6px; cursor: pointer">{{{{ r.cat }}}}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"></path></svg></button>
+        <sc-if value="{{{{ catOpen }}}}" hint-placeholder-val="{{{{ false }}}}">
+          <div role="menu" style="position: absolute; right: 0; top: 46px; z-index: 8; min-width: 160px; padding: 6px; {CARD}; background: #FBF4E2; box-shadow: 0 8px 24px rgba(60,40,20,0.25); display: flex; flex-direction: column">
+            <sc-for list="{{{{ cats }}}}" as="c" hint-placeholder-count="5">
+              <button type="button" role="menuitemradio" aria-checked="{{{{ c.on }}}}" onClick="{{{{ c.pick }}}}" style="min-height: 44px; padding: 0 12px; text-align: left; border: 0; border-radius: 3px; background: {{{{ c.bg }}}}; color: {{{{ c.fg }}}}; font-family: 'Playfair Display', serif; font-size: 16px; font-style: italic; cursor: pointer">{{{{ c.n }}}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
     </div>
     <div style="margin: 0 auto; width: 290px; height: 196px; border-radius: 50%; background: #F6EBCF; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: inset 0 0 30px rgba(140,100,50,0.18)"><img src="{{{{ art }}}}" alt="" style="width: 276px; height: 200px; object-fit: contain; display: block"></div>
     <div class="keep" style="position: relative; margin-top: 18px">
@@ -407,8 +421,8 @@ files['Recipe.dc.html'] = head('Recipe') + ROOT + f'''  <svg width="0" height="0
   </div>
   </sc-if>
 ''' + overlay(10) + tail(GO + r"""class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { confirmDel: false }; }
-  onShow() { this.state = { confirmDel: false }; }
+  constructor(props) { super(props); this.state = { confirmDel: false, catOpen: false }; }
+  onShow() { this.state = { confirmDel: false, catOpen: false }; }
   renderVals() {
     const r = RB.current();
     if (!r) return { none: true, some: false };
@@ -429,7 +443,9 @@ files['Recipe.dc.html'] = head('Recipe') + ROOT + f'''  <svg width="0" height="0
       allLabel: r.ingredients.every((i, k) => RB.onList(r, k)) ? 'Remove all' : 'Add all',
       toggleAll: () => { RB.addAll(r, !r.ingredients.every((i, k) => RB.onList(r, k))); this.forceUpdate(); },
       steps: r.steps.map((s, k) => ({ n: roman[k] || String(k + 1), text: s.text, timerText: s.timer ? fmtT(s.timer) : '' })),
-      cycleCat: () => { r.cat = RB.CATS[(RB.CATS.indexOf(r.cat) + 1) % RB.CATS.length]; RB.update(r); },
+      catOpen: !!this.state.catOpen, catOpenS: this.state.catOpen ? 'true' : 'false', toggleCat: () => this.setState({ catOpen: !this.state.catOpen }),
+      cats: RB.CATS.map(c => ({ n: c, on: c === r.cat ? 'true' : 'false', bg: c === r.cat ? '#3A2716' : 'transparent', fg: c === r.cat ? '#F6E8C8' : '#3A2716',
+        pick: () => { r.cat = c; this.state.catOpen = false; RB.update(r); } })),
       onNotes: e => { r.notes = e.target.value; RB.save(); },
       delLabel: this.state.confirmDel ? 'Tap again to remove it' : 'Remove from my book',
       del: () => { if (!this.state.confirmDel) { this.setState({ confirmDel: true }); return; } RB.remove(r.id); go('Main'); }
@@ -441,7 +457,7 @@ files['Recipe.dc.html'] = head('Recipe') + ROOT + f'''  <svg width="0" height="0
 anim_markup = f'      <svg width="0" height="0" aria-hidden="true" style="position: absolute">{FILTERS}</svg>\n'
 for k, svg in ANIM.items():
     anim_markup += f'''      <sc-if value="{{{{ a_{k} }}}}" hint-placeholder-val="{{{{ false }}}}">
-        <svg viewBox="0 0 220 130" width="300" height="177" role="img" aria-label="{k} animation">{paint(svg, '#D9B46A', 110, 70, 100, 50)}</svg>
+        <svg class="art" viewBox="0 0 220 130" width="300" height="177" role="img" aria-label="{k} animation">{paint(svg, '#D9B46A', 110, 70, 100, 50)}</svg>
       </sc-if>
 '''
 files['Cook.dc.html'] = head('Cook mode', COOKCSS) + ROOT + f'''  <div style="padding: 18px 18px 0 12px; display: flex; align-items: center; justify-content: space-between">
@@ -456,6 +472,13 @@ files['Cook.dc.html'] = head('Cook mode', COOKCSS) + ROOT + f'''  <div style="pa
       <sc-for list="{{{{ bars }}}}" as="b" hint-placeholder-count="6"><span style="flex: 1; height: 3px; background: {{{{ b.c }}}}"></span></sc-for>
     </div>
     <p style="margin: 12px 0 0; {SC}">Step {{{{ n }}}} of {{{{ total }}}}</p>
+    <sc-if value="{{{{ hasOther }}}}" hint-placeholder-val="{{{{ false }}}}">
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+        <sc-for list="{{{{ others }}}}" as="o" hint-placeholder-count="1">
+          <button type="button" onClick="{{{{ o.jump }}}}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{{{ o.bd }}}}; background: {{{{ o.bg }}}}; color: {{{{ o.fg }}}}; font: inherit; font-size: 15px; font-style: italic; font-variant-numeric: tabular-nums; cursor: pointer">{{{{ o.label }}}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
   </div>
   <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 6px 28px 10px; display: flex; flex-direction: column; gap: 14px">
     <p style="margin: 0; font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 600; line-height: 1.3">{{{{ text }}}}</p>
@@ -481,39 +504,68 @@ files['Cook.dc.html'] = head('Cook mode', COOKCSS) + ROOT + f'''  <div style="pa
   </div>
   </sc-if>
 ''' + overlay(10) + tail(GO + r"""class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { s: 0, left: null, running: false, rid: null }; }
-  onShow() { const r = RB.current(); if (!r || r.id !== this.state.rid) { clearInterval(this.iv); this.state = { s: 0, left: null, running: false, rid: r && r.id }; } }
-  componentWillUnmount() { clearInterval(this.iv); }
+  // timers keep running when you move to another step, and keep the right time if the screen locks
+  constructor(props) { super(props); this.state = { s: 0, rid: null, timers: {} }; }
+  onShow() { const r = RB.current(); if (!r || r.id !== this.state.rid) { this.stop(); this.state = { s: 0, rid: r && r.id, timers: {} }; } this.tick(); }
+  componentWillUnmount() { this.stop(); }
+  stop() { clearInterval(this.iv); this.iv = null; }
+  tick() {
+    const ts = this.state.timers, running = Object.keys(ts).some(k => ts[k].endAt);
+    if (running && !this.iv) this.iv = setInterval(() => this.check(), 500);
+    if (!running) this.stop();
+  }
+  left(t, total) { if (!t) return total; if (t.endAt) return Math.max(0, Math.ceil((t.endAt - Date.now()) / 1000)); return t.paused != null ? t.paused : total; }
+  check() {
+    const ts = this.state.timers; let rang = false;
+    Object.keys(ts).forEach(k => { const t = ts[k]; if (t.endAt && t.endAt <= Date.now()) { t.endAt = null; t.paused = 0; t.done = true; rang = true; } });
+    if (rang) this.ring();
+    this.tick(); this.forceUpdate();
+  }
+  ring() {
+    try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      const ctx = this.ac || (this.ac = new A()); if (ctx.state === 'suspended') ctx.resume();
+      [0, 0.45, 0.9].forEach(d => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d + 0.35);
+        o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.4); });
+    } catch (e) {}
+  }
   go(d, total) {
-    if (d > 0 && this.state.s === total - 1) { clearInterval(this.iv); this.state = { s: 0, left: null, running: false, rid: null }; go('Main'); return; }
-    clearInterval(this.iv); this.setState({ s: Math.max(0, Math.min(total - 1, this.state.s + d)), left: null, running: false });
+    if (d > 0 && this.state.s === total - 1) { this.stop(); this.state = { s: 0, rid: null, timers: {} }; go('Main'); return; }
+    this.setState({ s: Math.max(0, Math.min(total - 1, this.state.s + d)) });
   }
-  toggle(total) {
-    if (this.state.running) { clearInterval(this.iv); this.setState({ running: false }); return; }
-    const start = this.state.left == null || this.state.left <= 0 ? total : this.state.left;
-    this.setState({ running: true, left: start });
-    this.iv = setInterval(() => {
-      const l = this.state.left - 1;
-      if (l <= 0) { clearInterval(this.iv); this.setState({ left: 0, running: false }); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} }
-      else this.setState({ left: l });
-    }, 1000);
+  toggle(i, total) {
+    const ts = this.state.timers, t = ts[i] || (ts[i] = {});
+    // unlock sound on the first tap, so the alarm can play later
+    try { const A = window.AudioContext || window.webkitAudioContext; if (A && !this.ac) this.ac = new A(); if (this.ac && this.ac.state === 'suspended') this.ac.resume(); } catch (e) {}
+    if (t.endAt) { t.paused = this.left(t, total); t.endAt = null; }
+    else { const l = t.paused > 0 ? t.paused : total; t.endAt = Date.now() + l * 1000; t.paused = null; t.done = false; }
+    this.tick(); this.forceUpdate();
   }
+  clock(left) { const hh = Math.floor(left / 3600), mm = Math.floor(left % 3600 / 60), ss = left % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : String(mm).padStart(2, '0')) + ':' + String(ss).padStart(2, '0'); }
   renderVals() {
     const r = RB.current();
     if (!r || !r.steps.length) return { none: true, some: false, title: r ? r.title : '' };
     const st = r.steps, s = Math.min(this.state.s, st.length - 1), cur = st[s];
-    const left = this.state.left == null ? (cur.timer || 0) : this.state.left;
+    const ts = this.state.timers, t = ts[s], left = this.left(t, cur.timer || 0);
     const lower = cur.text.toLowerCase();
-    const used = r.ingredients.filter(i => i.amount && i.key && lower.includes(i.key.split(' ').pop()));
-    const hh = Math.floor(left / 3600), mm = Math.floor(left % 3600 / 60), ss = left % 60;
+    const GEN = /^(?:fresh|large|small|medium|ground|whole|dried|chopped|sliced|minced|grated|melted|plain|white|black|green|sweet|extra|virgin|olive|baking|powder|sauce|thigh|breast|fillet|leaves?|stock|water)$/;
+    const used = r.ingredients.filter(i => i.amount && i.key && i.key.split(' ').some(w => w.length > 2 && !GEN.test(w) && new RegExp('(^|[^\\p{L}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '') + '(?:e?s)?(?![\\p{L}])', 'iu').test(lower)));
+    const roman = n => ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv','xv'][n] || String(n + 1);
+    const others = Object.keys(ts).map(Number).filter(k => k !== s && k < st.length && (ts[k].endAt || ts[k].done || ts[k].paused > 0)).map(k => {
+      const tk = ts[k], done = tk.done && !tk.endAt;
+      return { label: 'Step ' + roman(k) + ' · ' + (done ? 'time’s up!' : this.clock(this.left(tk, st[k].timer || 0)) + (tk.endAt ? '' : ' paused')),
+        bg: done ? '#8E2F23' : 'transparent', fg: done ? '#FBF1DC' : '#3A2716', bd: done ? '#8E2F23' : '#8A6A45', jump: () => this.setState({ s: k }) };
+    });
     return {
       none: false, some: true, title: r.title, n: s + 1, total: st.length, text: cur.text,
       bars: st.map((_, i) => ({ c: i <= s ? '#8E2F23' : '#D2BE98' })),
       hasIng: used.length > 0, ingText: used.map(i => i.name.split(',')[0] + ' ' + i.amount).join(' · '),
       hasTimer: !!cur.timer,
-      clock: (hh ? hh + ':' + String(mm).padStart(2, '0') : String(mm).padStart(2, '0')) + ':' + String(ss).padStart(2, '0'),
-      btn: this.state.running ? 'Pause' : (this.state.left === 0 ? 'Again' : 'Start'),
-      toggle: () => this.toggle(cur.timer),
+      clock: t && t.done && !t.endAt ? 'Time’s up!' : this.clock(left),
+      btn: t && t.endAt ? 'Pause' : (t && t.done ? 'Again' : (t && t.paused > 0 ? 'Resume' : 'Start')),
+      toggle: () => this.toggle(s, cur.timer), hasOther: others.length > 0, others,
       a_whisk: cur.act === 'whisk', a_rest: cur.act === 'rest', a_heat: cur.act === 'heat', a_pour: cur.act === 'pour', a_oven: cur.act === 'oven',
       actLabel: cur.actLabel || '',
       prev: () => this.go(-1, st.length), next: () => this.go(1, st.length), nextLabel: s === st.length - 1 ? 'Done' : 'Next'
@@ -686,7 +738,7 @@ files['Settings.dc.html'] = head('Settings and backup') + ROOT + f'''  <div styl
     </section>
     <div style="text-align: center">
       <p style="margin: 0; font-family: 'Pinyon Script', cursive; font-size: 26px; color: #8E2F23">Tastique</p>
-      <p style="margin: 0; font-size: 14px; font-style: italic; color: #6B5137">version 0.7.1</p>
+      <p style="margin: 0; font-size: 14px; font-style: italic; color: #6B5137">version 0.8</p>
     </div>
   </div>
 ''' + overlay(10) + tail(r"""class Component extends DCLogic {
@@ -710,7 +762,7 @@ files['Settings.dc.html'] = head('Settings and backup') + ROOT + f'''  <div styl
       showExport: this.state.showExport, exportText: this.state.showExport ? RB.exportJson() : '',
       toRestore: () => this.setState({ showRestore: true, showExport: false, msg: '' }), showRestore: this.state.showRestore,
       onRestore: e => { this.state.restoreText = e.target.value; },
-      restore: () => { try { const n = RB.importJson(this.state.restoreText); this.setState({ msg: n + ' recipes restored', showRestore: false }); } catch (e) { this.setState({ msg: 'That text isn’t a Recipe Book backup.' }); } },
+      restore: () => { try { const n = RB.importJson(this.state.restoreText); this.setState({ msg: n ? (n === 1 ? '1 recipe restored' : n + ' recipes restored') : 'Those recipes are already in your book.', showRestore: false }); } catch (e) { this.setState({ msg: 'That text isn’t a Tastique backup. Copy the whole backup text and try again.' }); } },
       msg: this.state.msg,
       wipeLabel: this.state.confirmWipe ? 'Tap again to delete every recipe' : 'Delete all recipes',
       wipe: () => {

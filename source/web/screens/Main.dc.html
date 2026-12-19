@@ -47,7 +47,7 @@ input::placeholder,textarea::placeholder{color:#7A644A}
         <button type="button" onClick="{{ c.pick }}" style="flex: none; height: 40px; padding: 0 14px; border-radius: 3px; border: 1px solid #8A6A45; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; cursor: pointer">{{ c.c }}</button>
       </sc-for>
     </div>
-    <p style="margin: 0; padding: 0 26px 10px; font-size: 15px; font-style: italic; color: #6B5137">{{ countText }} · hold a recipe to delete it</p>
+    <p style="margin: 0; padding: 0 26px 10px; font-size: 15px; font-style: italic; color: #6B5137">{{ countText }}</p>
     <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 22px 80px; margin-bottom: 92px; display: flex; flex-direction: column; gap: 14px">
       <sc-for list="{{ list }}" as="r" hint-placeholder-count="3">
         <a href="Recipe.dc.html" onClick="{{ r.open }}" onPointerDown="{{ r.down }}" onPointerMove="{{ r.move }}" onPointerUp="{{ r.up }}" onPointerCancel="{{ r.up }}" onContextMenu="{{ r.ctx }}" style="display: flex; gap: 14px; align-items: center; padding: 12px; background: #F8F0DC; border: 1px solid #C9AE84; border-radius: 6px; box-shadow: 2px 3px 8px rgba(90,60,25,0.12); text-decoration: none; color: #3A2716; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none">
@@ -121,7 +121,7 @@ class Component extends DCLogic {
       cancelDel: () => { this.lp = null; this.setState({ del: null }); },
       empty: all.length === 0, hasRecipes: all.length > 0, cats, list, q: this.state.q,
       onQ: e => this.setState({ q: e.target.value }), noMatch: all.length > 0 && n === 0,
-      countText: n + (n === 1 ? ' recipe' : ' recipes')
+      countText: n + (n === 1 ? ' recipe' : ' recipes') + (n ? ' · hold a recipe to delete it' : '')
     };
   }
 }
