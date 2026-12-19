@@ -848,6 +848,31 @@
     },
     theme: function () { try { return localStorage.getItem('tastique.theme') || 'light'; } catch (e) { return 'light'; } },
     setTheme: function (v) { try { localStorage.setItem('tastique.theme', v); } catch (e) {} applyTheme(); },
+    // ---- updates: the newest version is described in version.json on GitHub
+    UPDATE_URL: 'https://raw.githubusercontent.com/naumovskimm-stack/Tastique/main/version.json',
+    appVersion: function () { try { return NATIVE && window.Tastique.version ? window.Tastique.version() : ''; } catch (e) { return ''; } },
+    appVersionCode: function () { try { return NATIVE && window.Tastique.versionCode ? window.Tastique.versionCode() : 0; } catch (e) { return 0; } },
+    checkUpdate: function () {
+      var url = RB.UPDATE_URL + '?t=' + Date.now();
+      var get = NATIVE ? nget(url) : fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+      return get.then(function (txt) {
+        var v = JSON.parse(txt);
+        return { newer: +v.versionCode > RB.appVersionCode(), name: String(v.versionName || ''), code: +v.versionCode, apk: String(v.apk || ''), notes: String(v.notes || '') };
+      });
+    },
+    installUpdate: function (apkUrl, onProgress) {
+      return new Promise(function (res, rej) {
+        if (!NATIVE || !window.Tastique.installUpdate) { rej(new Error('Updates install only in the phone app.')); return; }
+        var id = 'u' + (++seq);
+        window.__updateProgress = function (i, pct) { if (i === id && onProgress) onProgress(pct); };
+        var done = function (st, body) {
+          if (st === 202) { if (onProgress) onProgress('permission'); waits[id] = done; return; }
+          if (st >= 200 && st < 300) res(body); else rej(new Error(body || 'Download failed.'));
+        };
+        waits[id] = done;
+        window.Tastique.installUpdate(id, apkUrl);
+      });
+    },
     shareText: function (t) { if (NATIVE) window.Tastique.shareText(t); else if (navigator.share) navigator.share({ text: t }); },
     importText: function (text, name) {
       return Promise.resolve().then(function () { return finish({ text: text, src: 'pasted text', url: '', part: 'pasted text' }); })

@@ -35,6 +35,7 @@ import android.widget.TextView;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -527,8 +528,101 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "0.8";
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
         }
+
+        @JavascriptInterface
+        public int versionCode() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+        }
+
+        /** Download a newer Tastique and open the phone's installer. Progress goes to __updateProgress, the end to __nativeDone. */
+        @JavascriptInterface
+        public void installUpdate(final String id, final String url) {
+            pool.execute(() -> downloadUpdate(id, url));
+        }
+    }
+
+    // ------------------------------------------------------------------ updates
+    private File pendingApk;
+    private String pendingId;
+
+    private void downloadUpdate(String id, String url) {
+        File dir = new File(getCacheDir(), "updates");
+        dir.mkdirs();
+        File apk = new File(dir, "Tastique.apk");
+        HttpURLConnection c = null;
+        try {
+            String u = url;
+            for (int hop = 0; hop < 5; hop++) {   // GitHub sends the file from another address
+                c = (HttpURLConnection) new URL(u).openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setRequestProperty("User-Agent", userAgent);
+                int code = c.getResponseCode();
+                if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) { u = new URL(new URL(u), c.getHeaderField("Location")).toString(); c.disconnect(); continue; }
+                if (code != 200) throw new Exception("HTTP " + code);
+                break;
+            }
+            long total = c.getContentLengthLong(), got = 0;
+            int last = -1;
+            try (InputStream in = c.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(apk)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    got += n;
+                    int pct = total > 0 ? (int) (got * 100 / total) : -1;
+                    if (pct != last) { last = pct; js("window.__updateProgress && window.__updateProgress(" + JSONObject.quote(id) + "," + pct + ")"); }
+                }
+            }
+            // only hand over a real, newer Tastique
+            android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
+            int mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            if (info == null || !getPackageName().equals(info.packageName)) throw new Exception("The download isn't a Tastique app.");
+            if (info.versionCode <= mine) throw new Exception("You already have this version.");
+            ui.post(() -> { pendingApk = apk; pendingId = id; installPending(); });
+        } catch (Exception e) {
+            String m = e.getMessage() == null ? "Download failed." : e.getMessage();
+            js("window.__nativeDone && window.__nativeDone(" + JSONObject.quote(id) + ",0," + JSONObject.quote(m) + ")");
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private void installPending() {
+        if (pendingApk == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            // Android asks once whether Tastique may install updates; we carry on when you come back
+            js("window.__nativeDone && window.__nativeDone(" + JSONObject.quote(pendingId) + ",202,\"permission\")");
+            try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { }
+            return;
+        }
+        File apk = pendingApk;
+        String id = pendingId;
+        pendingApk = null;
+        pendingId = null;
+        try {
+            Uri uri = androidx_free_provider_uri(apk);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            js("window.__nativeDone && window.__nativeDone(" + JSONObject.quote(id) + ",200,\"installing\")");
+        } catch (Exception e) {
+            js("window.__nativeDone && window.__nativeDone(" + JSONObject.quote(id) + ",0," + JSONObject.quote("The installer didn't open: " + e.getMessage()) + ")");
+        }
+    }
+
+    private Uri androidx_free_provider_uri(File f) {
+        return Uri.parse("content://" + getPackageName() + ".updates/" + Uri.encode(f.getName()));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingApk != null && (android.os.Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) installPending();
     }
 
     private static int brightness(Bitmap b) {

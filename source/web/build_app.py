@@ -733,17 +733,50 @@ files['Settings.dc.html'] = head('Settings and backup') + ROOT + f'''  <div styl
       <span style="font-size: 15px; font-style: italic; color: #6B5137">{{{{ msg }}}}</span>
     </section>
     <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; {SC}">Updates</h2>
+      <button type="button" onClick="{{{{ checkUpd }}}}" style="{BTN2}">{{{{ updLabel }}}}</button>
+      <sc-if value="{{{{ updHasMsg }}}}" hint-placeholder-val="{{{{ false }}}}">
+        <span role="status" style="font-size: 15px; font-style: italic; color: {{{{ updColor }}}}">{{{{ updMsg }}}}</span>
+      </sc-if>
+      <sc-if value="{{{{ updHasNotes }}}}" hint-placeholder-val="{{{{ false }}}}">
+        <span style="font-size: 15px; color: #3A2716; white-space: pre-line">{{{{ updNotes }}}}</span>
+      </sc-if>
+      <sc-if value="{{{{ updCanInstall }}}}" hint-placeholder-val="{{{{ false }}}}">
+        <button type="button" onClick="{{{{ installUpd }}}}" style="{BTN}">Download and install</button>
+      </sc-if>
+      <sc-if value="{{{{ updShowBar }}}}" hint-placeholder-val="{{{{ false }}}}">
+        <div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{{{ updPct }}}}" style="height: 8px; border: 1px solid #8A6A45; border-radius: 4px; overflow: hidden; background: #FBF4E2">
+          <div style="height: 100%; width: {{{{ updPct }}}}%; background: #8E2F23"></div>
+        </div>
+      </sc-if>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 8px">
       <h2 style="margin: 0; {SC}">Start over</h2>
       <button type="button" onClick="{{{{ wipe }}}}" style="{BTN2}; color: #8E2F23; border-color: #8E2F23">{{{{ wipeLabel }}}}</button>
     </section>
     <div style="text-align: center">
       <p style="margin: 0; font-family: 'Pinyon Script', cursive; font-size: 26px; color: #8E2F23">Tastique</p>
-      <p style="margin: 0; font-size: 14px; font-style: italic; color: #6B5137">version 0.8</p>
+      <p style="margin: 0; font-size: 14px; font-style: italic; color: #6B5137">{{{{ versionText }}}}</p>
     </div>
   </div>
 ''' + overlay(10) + tail(r"""class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { showExport: false, showRestore: false, restoreText: '', msg: '', confirmWipe: false }; }
-  onShow() { this.state = { showExport: false, showRestore: false, restoreText: '', msg: '', confirmWipe: false }; }
+  constructor(props) { super(props); this.state = { showExport: false, showRestore: false, restoreText: '', msg: '', confirmWipe: false }; this.upd = { st: 'idle' }; }
+  onShow() { this.state = { showExport: false, showRestore: false, restoreText: '', msg: '', confirmWipe: false }; if (this.upd.st !== 'downloading' && this.upd.st !== 'permission') this.upd = { st: 'idle' }; }
+  setUpd(u) { this.upd = Object.assign({}, this.upd, u); this.forceUpdate(); }
+  checkUpd() {
+    if (this.upd.st === 'checking' || this.upd.st === 'downloading') return;
+    this.setUpd({ st: 'checking', msg: '', info: null });
+    RB.checkUpdate().then(info => {
+      if (info.newer) this.setUpd({ st: 'available', info });
+      else this.setUpd({ st: 'latest', info });
+    }, () => this.setUpd({ st: 'error', msg: 'I couldn’t reach the update page. Check that you’re online and try again.' }));
+  }
+  installUpd() {
+    const info = this.upd.info; if (!info || !info.apk) return;
+    this.setUpd({ st: 'downloading', pct: 0 });
+    RB.installUpdate(info.apk, p => { if (p === 'permission') this.setUpd({ st: 'permission' }); else this.setUpd({ st: 'downloading', pct: p }); })
+      .then(() => this.setUpd({ st: 'installing' }), e => this.setUpd({ st: 'error', msg: e.message }));
+  }
   renderVals() {
     const rs = RB.recipes();
     return {
@@ -753,6 +786,26 @@ files['Settings.dc.html'] = head('Settings and backup') + ROOT + f'''  <div styl
           label: on ? 'Log out' : 'Connect', bg: on ? 'transparent' : '#3A2716', fg: on ? '#3A2716' : '#F6E8C8',
           act: () => { if (!RB.NATIVE) return; if (on) RB.disconnect(a.id); else RB.connect(a.id, () => this.forceUpdate()); } };
       }),
+      ...(() => {
+        const u = this.upd, v = RB.appVersion(), info = u.info;
+        const M = {
+          idle: '', checking: 'Checking…',
+          latest: 'You have the newest version' + (v ? ' (' + v + ')' : '') + '.',
+          available: info ? 'Version ' + info.name + ' is ready' + (v ? ' (you have ' + v + ')' : '') + '.' : '',
+          downloading: 'Downloading' + (u.pct >= 0 ? ' ' + (u.pct || 0) + '%' : '…'),
+          permission: 'Android needs your OK once: switch on “Allow from this source” for Tastique, then come back. The update carries on by itself.',
+          installing: 'Tap Update in the window that opened. Your recipes stay.',
+          error: u.msg || 'Something went wrong.'
+        };
+        return {
+          updLabel: u.st === 'checking' ? 'Checking…' : 'Check for updates', updBusy: u.st === 'checking' || u.st === 'downloading',
+          updMsg: M[u.st] || '', updHasMsg: !!M[u.st], updColor: u.st === 'error' ? '#8E2F23' : (u.st === 'available' ? '#4F6136' : '#6B5137'),
+          updNotes: u.st === 'available' && info && info.notes ? info.notes : '', updHasNotes: !!(u.st === 'available' && info && info.notes),
+          updCanInstall: u.st === 'available', updShowBar: u.st === 'downloading', updPct: Math.max(0, u.pct || 0),
+          checkUpd: () => this.checkUpd(), installUpd: () => this.installUpd(),
+          versionText: 'version ' + (v || '0.9')
+        };
+      })(),
       themes: [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Phone setting']].map(([v, label]) => {
         const on = RB.theme() === v;
         return { label, on: on ? 'true' : 'false', bg: on ? '#3A2716' : 'transparent', fg: on ? '#F6E8C8' : '#3A2716', pick: () => { RB.setTheme(v); this.forceUpdate(); } };

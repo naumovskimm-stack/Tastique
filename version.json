@@ -1,0 +1,6 @@
+{
+  "versionCode": 10,
+  "versionName": "0.9",
+  "apk": "https://raw.githubusercontent.com/naumovskimm-stack/Tastique/main/Tastique.apk",
+  "notes": "• Check for updates in Settings\n• Timers keep running when you move to the next step, and beep when they finish\n• Many fixes to reading recipes and converting to metric"
+}
