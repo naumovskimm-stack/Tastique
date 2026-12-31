@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings and backup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#8E2F23}a:hover{color:#6B2219}
+input::placeholder,textarea::placeholder{color:#7A644A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1E6CC; box-shadow: inset 0 0 90px rgba(120,80,30,0.28); font-family: 'EB Garamond', Georgia, serif; color: #3A2716; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 18px 16px 0; display: flex"><a href="Main.dc.html" aria-label="Back to recipes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #3A2716"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a></div>
+  <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 26px 28px; display: flex; flex-direction: column; gap: 20px">
+    <div>
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 700; color: #3A2716; letter-spacing: 0.2px; font-size: 30px">Settings</h1>
+      <div style="margin-top: 6px"><svg width="150" height="14" viewBox="0 0 150 14" aria-hidden="true" style="display: block"><path d="M0 7h56M94 7h56" stroke="#A8813F" stroke-width="1"></path><path d="M75 1.5c-7 0-11 5.5-17 5.5 6 0 10 5.5 17 5.5s11-5.5 17-5.5c-6 0-10-5.5-17-5.5z" fill="none" stroke="#A8813F" stroke-width="1"></path><circle cx="75" cy="7" r="1.8" fill="#A8813F"></circle></svg></div>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Save recipes in</h2>
+      <div role="radiogroup" aria-label="Recipe language" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #8A6A45; border-radius: 4px; overflow: hidden">
+        <button type="button" role="radio" aria-checked="{{ enOn }}" onClick="{{ toEn }}" style="height: 46px; border: 0; background: {{ enBg }}; color: {{ enFg }}; font-family: 'Playfair Display', serif; font-size: 16px; cursor: pointer">English</button>
+        <button type="button" role="radio" aria-checked="{{ mkOn }}" onClick="{{ toMk }}" style="height: 46px; border: 0; border-left: 1px solid #8A6A45; background: {{ mkBg }}; color: {{ mkFg }}; font-family: 'Playfair Display', serif; font-size: 16px; cursor: pointer">Македонски</button>
+      </div>
+      <p style="margin: 0; font-size: 15px; font-style: italic; color: #6B5137">Each recipe can still be switched with its EN / MK button.</p>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Units</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.45"><strong>Metric only.</strong> Grams, millilitres and °C. Cups, spoons, ounces and °F are always converted; a pinch stays a pinch.</p>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 2px">
+      <h2 style="margin: 0; font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Chapters</h2>
+      <ul style="list-style: none; margin: 0; padding: 0"><li style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 17px; border-bottom: 1px solid #D9C6A2"><span>Breakfast</span><span style="font-style: italic; color: #6B5137">2</span></li><li style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 17px; border-bottom: 1px solid #D9C6A2"><span>Lunch</span><span style="font-style: italic; color: #6B5137">1</span></li><li style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 17px; border-bottom: 1px solid #D9C6A2"><span>Dinner</span><span style="font-style: italic; color: #6B5137">2</span></li><li style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 17px; border-bottom: 1px solid #D9C6A2"><span>Desserts</span><span style="font-style: italic; color: #6B5137">1</span></li></ul>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Backup</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.45">Your book lives on this phone. Export a copy to keep it safe or move it to a new phone.</p>
+      <button type="button" onClick="{{ doExport }}" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer">Export my recipe book</button>
+      <button type="button" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: transparent; color: #3A2716; border: 1px solid #8A6A45; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; cursor: pointer">Restore from a copy</button>
+      <span style="font-size: 15px; font-style: italic; color: #6B5137">{{ last }}</span>
+    </section>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: -5px; border-radius: 3px; pointer-events: none; z-index: 5"></div>
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply; z-index: 5"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 0"></feColorMatrix></filter><rect width="390" height="844" filter="url(#paper)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mk: false, exported: false }; }
+  renderVals() {
+    const mk = this.state.mk;
+    return {
+      toEn: () => this.setState({ mk: false }), toMk: () => this.setState({ mk: true }),
+      enOn: mk ? 'false' : 'true', mkOn: mk ? 'true' : 'false',
+      enBg: mk ? 'transparent' : '#3A2716', enFg: mk ? '#3A2716' : '#F6E8C8',
+      mkBg: mk ? '#3A2716' : 'transparent', mkFg: mk ? '#F6E8C8' : '#3A2716',
+      doExport: () => this.setState({ exported: true }),
+      last: this.state.exported ? 'Saved just now · 6 recipes' : 'Last copy: 3 days ago'
+    };
+  }
+}
+</script>
+</body>
+</html>

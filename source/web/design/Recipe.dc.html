@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#8E2F23}a:hover{color:#6B2219}
+input::placeholder,textarea::placeholder{color:#7A644A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1E6CC; box-shadow: inset 0 0 90px rgba(120,80,30,0.28); font-family: 'EB Garamond', Georgia, serif; color: #3A2716; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 20px">
+    <div style="padding: 18px 18px 0; display: flex; align-items: center; justify-content: space-between">
+      <a href="Main.dc.html" aria-label="Back to recipes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #3A2716"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <div role="group" aria-label="Recipe language" style="display: flex; border: 1px solid #8A6A45; border-radius: 4px; overflow: hidden">
+        <button type="button" onClick="{{ toEn }}" aria-pressed="{{ enOn }}" style="height: 40px; min-width: 48px; border: 0; background: {{ enBg }}; color: {{ enFg }}; font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; cursor: pointer">EN</button>
+        <button type="button" onClick="{{ toMk }}" aria-pressed="{{ mkOn }}" style="height: 40px; min-width: 48px; border: 0; border-left: 1px solid #8A6A45; background: {{ mkBg }}; color: {{ mkFg }}; font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; cursor: pointer">MK</button>
+      </div>
+    </div>
+    <div style="margin: 0 auto; width: 290px; height: 196px; border-radius: 50%; background: #F6EBCF; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: 5px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 30px rgba(140,100,50,0.18)"><div style="width: 240px; height: 180px"><dc-import name="Dish" kind="pancakes" hint-size="240px,180px"></dc-import></div></div>
+    <div style="position: relative; margin-top: 18px">
+      <svg width="230" height="54" viewBox="0 0 230 54" aria-hidden="true" style="display: block; margin: 0 auto"><path d="M8 16 h26 v26 h-26 l8 -13z" fill="#7A2619"></path><path d="M222 16 h-26 v26 h26 l-8 -13z" fill="#7A2619"></path><path d="M34 42 l12 6 v-6z M196 42 l-12 6 v-6z" fill="#4F160E"></path><rect x="28" y="8" width="174" height="34" rx="2" fill="#8E2F23"></rect><rect x="32" y="12" width="166" height="26" fill="none" stroke="#D9A98F" stroke-width="0.8"></rect></svg>
+      <div style="position: absolute; left: 0; right: 0; top: 7px; text-align: center; font-family: {{ t.bannerFont }}; font-size: {{ t.bannerSize }}; color: #FBF1DC; line-height: 36px">{{ t.banner }}</div>
+    </div>
+    <div style="padding: 8px 26px 0; display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 700; color: #3A2716; letter-spacing: 0.2px; font-size: 28px; line-height: 1.15; text-align: center">{{ t.title }}</h1>
+      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; font-size: 16px; font-style: italic; color: #6B5137">
+        <span>{{ t.cat }}</span><span>25 min</span><span>{{ t.portions }}</span><span>{{ t.pan }}</span>
+      </div>
+      <div style="display: flex; justify-content: center"><svg width="150" height="14" viewBox="0 0 150 14" aria-hidden="true" style="display: block"><path d="M0 7h56M94 7h56" stroke="#A8813F" stroke-width="1"></path><path d="M75 1.5c-7 0-11 5.5-17 5.5 6 0 10 5.5 17 5.5s11-5.5 17-5.5c-6 0-10-5.5-17-5.5z" fill="none" stroke="#A8813F" stroke-width="1"></path><circle cx="75" cy="7" r="1.8" fill="#A8813F"></circle></svg></div>
+      <a href="https://www.instagram.com/" style="align-self: center; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 16px; font-style: italic">{{ t.orig }}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+      <h2 style="margin: 4px 0 0; font-family: 'Playfair Display', serif; font-size: 22px; font-variant: small-caps; letter-spacing: 1px">{{ t.ingH }}</h2>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <sc-for list="{{ ing }}" as="i" hint-placeholder-count="9">
+          <li style="display: flex; align-items: baseline; gap: 6px; padding: 7px 0; border-bottom: 1px solid #D9C6A2">
+            <span style="display: flex; flex-direction: column">
+              <span style="font-size: 17px">{{ i.n }}</span>
+              <sc-if value="{{ i.sub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-style: italic; color: #8E2F23">{{ t.subNote }}</span></sc-if>
+            </span>
+            <span aria-hidden="true" style="flex: 1; border-bottom: 1px dotted #A8865A; transform: translateY(-4px)"></span>
+            <span style="text-align: right; flex: none">
+              <span style="display: block; font-size: 17px; font-weight: 600">{{ i.a }}</span>
+              <span style="display: block; font-size: 13px; font-style: italic; color: #6B5137">{{ i.o }}</span>
+            </span>
+          </li>
+        </sc-for>
+      </ul>
+      <h2 style="margin: 8px 0 0; font-family: 'Playfair Display', serif; font-size: 22px; font-variant: small-caps; letter-spacing: 1px">{{ t.stepH }}</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="6">
+          <li style="display: flex; gap: 12px">
+            <span style="flex: none; width: 30px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 26px; line-height: 1; color: #8E2F23">{{ s.n }}</span>
+            <span style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 17px; line-height: 1.5">{{ s.x }}</span>
+              <sc-if value="{{ s.timer }}" hint-placeholder-val="{{ false }}">
+                <span style="align-self: flex-start; font-size: 14px; font-style: italic; padding: 2px 10px; border: 1px solid #4F6136; border-radius: 12px; color: #3E4D2A">Timer · {{ s.timer }}</span>
+              </sc-if>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+      <h2 style="margin: 8px 0 0; font-family: 'Playfair Display', serif; font-size: 22px; font-variant: small-caps; letter-spacing: 1px">{{ t.notesH }}</h2>
+      <label style="display: block">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Notes</span>
+        <textarea placeholder="{{ t.notesPh }}" style="width: 100%; height: 112px; box-sizing: border-box; padding: 0 4px; border: 0; background: repeating-linear-gradient(transparent 0 27px, #D9C6A2 27px 28px); line-height: 28px; font-family: 'EB Garamond', serif; font-size: 17px; font-style: italic; color: #3A2716; resize: none; outline: none"></textarea>
+      </label>
+    </div>
+  </div>
+  <div style="padding: 12px 22px 24px; border-top: 1px solid #C9AE84; background: #EFE2C3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; position: relative; z-index: 6">
+    <a href="Shopping.dc.html" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: transparent; color: #3A2716; border: 1px solid #8A6A45; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; cursor: pointer">{{ t.shop }}</a>
+    <a href="Cook.dc.html" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer">{{ t.cook }}</a>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: -5px; border-radius: 3px; pointer-events: none; z-index: 5"></div>
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply; z-index: 5"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 0"></feColorMatrix></filter><rect width="390" height="844" filter="url(#paper)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mk: false }; }
+  renderVals() {
+    const mk = this.state.mk;
+    const T = mk ? {
+      banner: 'Рецепт', bannerFont: "'Playfair Display', serif", bannerSize: '22px', cat: 'Појадок', title: 'Меки американски палачинки', portions: '4 порции', pan: 'Тава 170–180 °C',
+      orig: 'Зачувано од Instagram · отвори', ingH: 'Состојки', stepH: 'Постапка', subNote: 'наместо матеница', notesH: 'Белешки', notesPh: 'Вашите белешки…',
+      shop: 'Во листата', cook: 'Готвење'
+    } : {
+      banner: 'Recipe', bannerFont: "'Pinyon Script', cursive", bannerSize: '30px', cat: 'Breakfast', title: 'Fluffy Buttermilk Pancakes', portions: '4 portions', pan: 'Pan 170–180 °C',
+      orig: 'Saved from Instagram · open original', ingH: 'Ingredients', stepH: 'Directions', subNote: 'in place of buttermilk', notesH: 'Notes', notesPh: 'Your notes…',
+      shop: 'Add to list', cook: 'Cook mode'
+    };
+    const ing = [
+      ['Plain flour', 'Брашно', '250 g', '2 cups'],
+      ['Sugar', 'Шеќер', '25 g', '2 tbsp'],
+      ['Baking powder', 'Прашок за пециво', '8 g', '2 tsp'],
+      ['Baking soda', 'Сода бикарбона', '3 g', '½ tsp'],
+      ['Salt', 'Сол', '3 g', '½ tsp'],
+      ['Kefir', 'Кефир', '480 ml', '2 cups', true],
+      ['Eggs', 'Јајца', '2 (≈ 110 g)', '2 large'],
+      ['Butter, melted', 'Путер, растопен', '45 g', '3 tbsp'],
+      ['Oil for the pan', 'Масло за тавата', '15 ml', '1 tbsp']
+    ].map(r => ({ n: mk ? r[1] : r[0], a: r[2], o: (mk ? 'беше ' : 'was ') + r[3], sub: !!r[4] }));
+    const en = [
+      'Whisk the flour, sugar, baking powder, baking soda and salt in a large bowl.',
+      'In another bowl, whisk the kefir, eggs and melted butter.',
+      'Pour the wet mix into the dry and stir until just combined. A few lumps are fine. Rest 5 minutes.',
+      'Heat a pan over medium heat (about 170–180 °C) and brush with oil.',
+      'Pour about 60 ml of batter per pancake. Cook until bubbles form, 2–3 minutes, flip, and cook 1–2 minutes more.',
+      'Keep warm in the oven at 90 °C while you cook the rest.'
+    ];
+    const mkS = [
+      'Во голема чинија измешајте брашно, шеќер, прашок за пециво, сода и сол.',
+      'Во друга чинија изматете кефир, јајца и растопен путер.',
+      'Истурете ја течната смеса во сувата и мешајте само додека не се соедини. Неколку грутки се во ред. Оставете 5 минути.',
+      'Загрејте тава на средна температура (околу 170–180 °C) и намачкајте со масло.',
+      'Истурете околу 60 ml смеса за палачинка. Печете додека не се појават меурчиња, 2–3 минути, свртете и печете уште 1–2 минути.',
+      'Чувајте ги топли во рерна на 90 °C додека ги печете останатите.'
+    ];
+    const timers = [null, null, '5:00', null, '3:00', null];
+    return {
+      t: T, ing,
+      steps: (mk ? mkS : en).map((x, k) => ({ n: ['i', 'ii', 'iii', 'iv', 'v', 'vi'][k], x, timer: timers[k] })),
+      toEn: () => this.setState({ mk: false }), toMk: () => this.setState({ mk: true }),
+      enOn: mk ? 'false' : 'true', mkOn: mk ? 'true' : 'false',
+      enBg: mk ? 'transparent' : '#3A2716', enFg: mk ? '#3A2716' : '#F6E8C8',
+      mkBg: mk ? '#3A2716' : 'transparent', mkFg: mk ? '#F6E8C8' : '#3A2716'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Write your own recipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#8E2F23}a:hover{color:#6B2219}
+input::placeholder,textarea::placeholder{color:#7A644A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1E6CC; box-shadow: inset 0 0 90px rgba(120,80,30,0.28); font-family: 'EB Garamond', Georgia, serif; color: #3A2716; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 18px 16px 0; display: flex"><a href="Share.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #3A2716"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a></div>
+  <div style="flex: 1; overflow-y: auto; scrollbar-width: none; padding: 0 26px 16px; display: flex; flex-direction: column; gap: 16px">
+    <div>
+      <div style="font-family: 'Pinyon Script', cursive; font-size: 26px; color: #8E2F23; line-height: 1">in your own words</div>
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 700; color: #3A2716; letter-spacing: 0.2px; font-size: 30px">Write a Recipe</h1>
+      <div style="margin-top: 8px"><svg width="150" height="14" viewBox="0 0 150 14" aria-hidden="true" style="display: block"><path d="M0 7h56M94 7h56" stroke="#A8813F" stroke-width="1"></path><path d="M75 1.5c-7 0-11 5.5-17 5.5 6 0 10 5.5 17 5.5s11-5.5 17-5.5c-6 0-10-5.5-17-5.5z" fill="none" stroke="#A8813F" stroke-width="1"></path><circle cx="75" cy="7" r="1.8" fill="#A8813F"></circle></svg></div>
+    </div>
+    <div style="padding: 12px 14px; background: #F8F0DC; border: 1px solid #C9AE84; border-radius: 6px; box-shadow: 2px 3px 8px rgba(90,60,25,0.12); display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600">Have the whole recipe as text?</span>
+      <span style="font-size: 15px; font-style: italic; color: #6B5137">Paste it here and I’ll sort it into ingredients and steps below. Check them, then save.</span>
+      <textarea onChange="{{ onAll }}" placeholder="Paste the whole recipe…" style="box-sizing: border-box; width: 100%; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2 repeating-linear-gradient(transparent 0 27px, #D9C6A2 27px 28px); font: inherit; font-size: 17px; line-height: 28px; resize: none; color: #3A2716; height: 140px">{{ all }}</textarea>
+      <button type="button" onClick="{{ split }}" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: transparent; color: #3A2716; border: 1px solid #8A6A45; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; cursor: pointer">Sort it into the boxes below</button>
+      <sc-if value="{{ splitMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-style: italic; color: #4F6136">{{ splitMsg }}</span></sc-if>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Name</span>
+      <input type="text" value="{{ title }}" onChange="{{ onTitle }}" placeholder="Your name for this recipe, e.g. Grandma’s pita" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2; font: inherit; font-size: 17px; color: #3A2716">
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Chapter</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+          <button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="height: 38px; padding: 0 12px; border-radius: 3px; border: 1px solid #8A6A45; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; cursor: pointer">{{ c.c }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Total time in minutes (optional)</span>
+      <input type="number" inputmode="numeric" value="{{ minutes }}" onChange="{{ onMinutes }}" placeholder="45" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2; font: inherit; font-size: 17px; color: #3A2716; width: 120px">
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Ingredients</span>
+      <span style="font-size: 15px; font-style: italic; color: #6B5137">One per line. Cups and spoons are fine, they’ll be converted.</span>
+      <textarea onChange="{{ onIng }}" placeholder="500 g flour&#10;2 eggs&#10;1 cup milk" style="box-sizing: border-box; width: 100%; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2 repeating-linear-gradient(transparent 0 27px, #D9C6A2 27px 28px); font: inherit; font-size: 17px; line-height: 28px; resize: none; color: #3A2716; height: 196px">{{ ing }}</textarea>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-variant: small-caps; letter-spacing: 1.6px; text-transform: lowercase; color: #8E2F23; font-weight: 600">Steps</span>
+      <span style="font-size: 15px; font-style: italic; color: #6B5137">One step per line. Times like “bake 40 minutes” become timers.</span>
+      <textarea onChange="{{ onSteps }}" placeholder="Mix the flour and eggs.&#10;Bake at 180 °C for 40 minutes." style="box-sizing: border-box; width: 100%; padding: 0 12px; border: 1px solid #8A6A45; border-radius: 4px; background: #FBF4E2 repeating-linear-gradient(transparent 0 27px, #D9C6A2 27px 28px); font: inherit; font-size: 17px; line-height: 28px; resize: none; color: #3A2716; height: 196px">{{ steps }}</textarea>
+    </label>
+    <sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 16px; color: #8E2F23">{{ err }}</p></sc-if>
+  </div>
+  <div style="padding: 10px 26px 26px; position: relative; z-index: 6">
+    <button type="button" onClick="{{ save }}" style="flex-shrink: 0; height: 52px; border-radius: 6px; background: #8E2F23; color: #FBF1DC; border: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; box-shadow: inset 0 0 0 3px #8E2F23, inset 0 0 0 4px #D9A98F; cursor: pointer; width: 100%">Save to my book</button>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; border: 1px solid #A8865A; outline: 1px solid #A8865A; outline-offset: -5px; border-radius: 3px; pointer-events: none; z-index: 5"></div>
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply; z-index: 5"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 0"></feColorMatrix></filter><rect width="390" height="844" filter="url(#paper)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function go(s) { location.hash = s; }
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = this.blank(); }
+  blank() { return { title: '', cat: null, minutes: '', ing: '', steps: '', img: '', err: '', all: '', splitMsg: '' }; }
+  onShow() { if (!this.state.title && !this.state.ing) this.state = this.blank(); }
+  renderVals() {
+    const st = this.state;
+    return {
+      title: st.title, onTitle: e => { this.state.title = e.target.value; },
+      all: st.all, onAll: e => { this.state.all = e.target.value; }, splitMsg: st.splitMsg,
+      split: () => {
+        const t = (this.state.all || '').trim(); if (!t) return;
+        const p = RB.splitRecipe(t);
+        if (!p.ingredients.length) { this.setState({ splitMsg: '', err: 'I couldn’t find the ingredients in that text. You can type them in the boxes below.' }); return; }
+        this.setState({ title: this.state.title || p.title || '', ing: p.ingredients.join('\n'), steps: p.steps.join('\n'), err: '',
+          splitMsg: p.ingredients.length + ' ingredients and ' + p.steps.length + (p.steps.length === 1 ? ' step' : ' steps') + ' found. Change anything that’s wrong.' });
+      },
+      cats: [{ c: 'Let Tastique choose', v: null }].concat(RB.CATS.map(c => ({ c, v: c }))).map(o => {
+        const on = st.cat === o.v;
+        return { c: o.c, pressed: on ? 'true' : 'false', bg: on ? '#3A2716' : 'transparent', fg: on ? '#F6E8C8' : '#3A2716', pick: () => this.setState({ cat: o.v }) };
+      }),
+      minutes: st.minutes, onMinutes: e => { this.state.minutes = e.target.value; },
+      ing: st.ing, onIng: e => { this.state.ing = e.target.value; },
+      steps: st.steps, onSteps: e => { this.state.steps = e.target.value; },
+      hasImg: !!st.img, img: st.img, imgLabel: st.img ? 'Change picture' : 'Add a picture',
+      onFile: e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ img: r.result }); r.readAsDataURL(f); },
+      err: st.err,
+      save: () => {
+        if (!st.title.trim()) { this.setState({ err: 'Give your recipe a name in the Name box.' }); return; }
+        if (!st.ing.trim()) { this.setState({ err: 'Add at least one ingredient.' }); return; }
+        RB.importManual({ title: st.title.trim(), cat: st.cat, minutes: parseInt(st.minutes, 10) || null, ingredients: st.ing, steps: st.steps })
+          .then(res => {
+            this.state = this.blank();
+            if (res.flags.length) go('Substitute'); else { RB.commit(); go('Recipe'); }
+          }, e => this.setState({ err: e.message }));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
